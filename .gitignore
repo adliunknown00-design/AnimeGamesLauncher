@@ -1,0 +1,24 @@
+# Build output (MSBuild / csc / NSIS)
+/dist/
+/src/obj/
+/src/obj-uitest/
+/src/bin/
+/tests/ui-build/
+/tests/CoreTests.exe
+/tests/CoreTests.pdb
+/tests/obj/
+
+# Test artefacts
+/tools/ui/
+/tools/shot*.png
+
+# Visual Studio / user files
+.vs/
+*.user
+*.suo
+*.cache
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
