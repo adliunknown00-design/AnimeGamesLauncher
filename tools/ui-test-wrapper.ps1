@@ -39,6 +39,14 @@ function Wait-File([string]$path, [int]$timeoutMs, [string]$label) {
     return Wait-Until { Test-Path -LiteralPath $path } $timeoutMs $label
 }
 
+function Get-WindowState($win) {
+    return $win.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Current.WindowVisualState
+}
+
+function Wait-Restored($win, [int]$timeoutMs, [string]$label) {
+    return Wait-Until { (Get-WindowState $win) -eq [System.Windows.Automation.WindowVisualState]::Normal } $timeoutMs $label
+}
+
 # Button content is a StackPanel (glyph + caption), so UIA does not aggregate a Name; read the child text blocks.
 function Get-ButtonText($el) {
     if (-not $el) { return "" }
@@ -77,17 +85,23 @@ try {
     Write-Host "Clicking primary (should start the dummy launcher) ..."
     $playBtn = Find-ById $win 'Play_nte'
     $playBtn.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $minimized = Wait-Until { (Get-WindowState $win) -eq [System.Windows.Automation.WindowVisualState]::Minimized } 5000 'window minimizes when the launcher starts'
     $launched = Wait-File $launcherMarker 8000 'dummy launcher started'
     Check $launched "primary button started the launcher executable"
     Check (-not (Test-Path -LiteralPath $gameMarker)) "game executable was NOT started by the primary button"
     Remove-Item -LiteralPath $launcherMarker -Force -ErrorAction SilentlyContinue
+    $restored = Wait-Restored $win 12000 'window returns after the dummy launcher closes'
+    Check ($minimized -and $restored) "window minimizes while the launcher runs and comes back after it closes"
 
     Write-Host "Clicking 'Main terus' (should start the dummy game exe directly) ..."
     $ghost.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $minimized = Wait-Until { (Get-WindowState $win) -eq [System.Windows.Automation.WindowVisualState]::Minimized } 5000 'window minimizes when the game starts'
     $direct = Wait-File $gameMarker 8000 'dummy game started'
     Check $direct "ghost button started the game executable directly"
     Check (-not (Test-Path -LiteralPath $launcherMarker)) "launcher was not started by 'Main terus'"
     Remove-Item -LiteralPath $gameMarker -Force -ErrorAction SilentlyContinue
+    $restored = Wait-Restored $win 12000 'window returns after the dummy game closes'
+    Check ($minimized -and $restored) "window minimizes while the game runs and comes back after it closes"
 
     Write-Host "Switching the header toggle OFF (direct mode) ..."
     $toggle = Find-ById $win 'LauncherModeToggle'
@@ -111,6 +125,7 @@ try {
     Check $direct2 "in direct mode the primary button starts the game executable"
     Check (-not (Test-Path -LiteralPath $launcherMarker)) "launcher not started in direct mode"
     Remove-Item -LiteralPath $gameMarker -Force -ErrorAction SilentlyContinue
+    [void](Wait-Restored $win 12000 'window returns after the dummy game closes (direct mode)')
 
     Write-Host "Switching the header toggle back ON (wrapper mode) ..."
     $toggle.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
@@ -126,6 +141,8 @@ try {
     $ghost.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $direct3 = Wait-File $gameMarker 8000 'dummy game started via Main terus in wrapper mode'
     Check $direct3 "'Main terus' still starts the game directly in wrapper mode"
+    [void](Wait-Restored $win 12000 'window returns after the dummy game closes (wrapper mode)')
+    Start-Sleep -Milliseconds 500
 
     Capture-Window $app.Hwnd (Join-Path $env:TEMP 'agl-wrapper-after.png') | Out-Null
 }

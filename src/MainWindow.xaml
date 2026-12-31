@@ -7,11 +7,37 @@
         TextOptions.TextFormattingMode="Display"
         Loaded="Window_Loaded" Closing="Window_Closing">
     <Grid ClipToBounds="True">
+        <!-- Game artwork background: Zenless Zone Zero and Honkai: Star Rail (crossfade) -->
+        <Grid IsHitTestVisible="False">
+            <Image x:Name="BgImageZzz" Source="Assets/bg-zzz.jpg" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <Image x:Name="BgImageStarRail" Source="Assets/bg-starrail.jpg" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" Opacity="0"/>
+            <Rectangle>
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#D9070B14" Offset="0"/>
+                        <GradientStop Color="#B8070B14" Offset="0.28"/>
+                        <GradientStop Color="#A6070B14" Offset="0.55"/>
+                        <GradientStop Color="#C7070B14" Offset="0.80"/>
+                        <GradientStop Color="#E6070B14" Offset="1"/>
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <Rectangle>
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#A6070B14" Offset="0"/>
+                        <GradientStop Color="#33070B14" Offset="0.42"/>
+                        <GradientStop Color="#00070B14" Offset="0.7"/>
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+        </Grid>
+
         <!-- Subtle ambient glows -->
         <Ellipse Width="820" Height="820" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-430,-280,0" IsHitTestVisible="False">
             <Ellipse.Fill>
                 <RadialGradientBrush>
-                    <GradientStop Color="#385B8DFF" Offset="0"/>
+                    <GradientStop Color="#225B8DFF" Offset="0"/>
                     <GradientStop Color="#005B8DFF" Offset="1"/>
                 </RadialGradientBrush>
             </Ellipse.Fill>
@@ -19,7 +45,7 @@
         <Ellipse Width="720" Height="720" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-330,0,0,-430" IsHitTestVisible="False">
             <Ellipse.Fill>
                 <RadialGradientBrush>
-                    <GradientStop Color="#308B6CFF" Offset="0"/>
+                    <GradientStop Color="#1C8B6CFF" Offset="0"/>
                     <GradientStop Color="#008B6CFF" Offset="1"/>
                 </RadialGradientBrush>
             </Ellipse.Fill>
@@ -48,7 +74,7 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Anime Games Launcher" FontSize="25" FontWeight="Bold" Foreground="{StaticResource TextBrush}"/>
                             <Border Background="#1A2B4D" CornerRadius="7" Padding="8,2" Margin="10,5,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="v1.1" FontSize="10.5" Foreground="#9DBBFF" FontWeight="SemiBold"/>
+                                <TextBlock Text="v1.2" FontSize="10.5" Foreground="#9DBBFF" FontWeight="SemiBold"/>
                             </Border>
                         </StackPanel>
                         <TextBlock Text="Akses, main dan pindah game anime anda antara drive dengan selamat" FontSize="12.5" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
@@ -68,7 +94,7 @@
             </Grid>
 
             <!-- Drive strip -->
-            <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="10" Margin="0,16,0,0">
+            <Border Grid.Row="1" Style="{StaticResource CardBorder}" Background="{StaticResource GlassSurfaceBrush}" Padding="10" Margin="0,16,0,0">
                 <ItemsControl x:Name="DrivesStrip">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -77,7 +103,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="#0D1626" CornerRadius="13" Padding="14,11" Margin="4">
+                            <Border Background="{StaticResource GlassCardBrush}" CornerRadius="13" Padding="14,11" Margin="4">
                                 <StackPanel>
                                     <Grid>
                                         <StackPanel Orientation="Horizontal">
@@ -125,7 +151,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Width="314" Margin="0,0,13,14" CornerRadius="18" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                            <Border Width="314" Margin="0,0,13,14" CornerRadius="18" Background="{StaticResource GlassSurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="104"/>
@@ -198,7 +224,7 @@
             </ScrollViewer>
 
             <!-- Footer note -->
-            <Border Grid.Row="4" Background="#0E1728" CornerRadius="12" Padding="12,9" Margin="0,6,0,0" BorderBrush="#1C2A44" BorderThickness="1">
+            <Border Grid.Row="4" Background="{StaticResource GlassFooterBrush}" CornerRadius="12" Padding="12,9" Margin="0,6,0,0" BorderBrush="#1C2A44" BorderThickness="1">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>

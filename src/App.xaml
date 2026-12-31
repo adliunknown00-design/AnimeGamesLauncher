@@ -27,6 +27,10 @@
         <SolidColorBrush x:Key="AmberBrush" Color="{StaticResource AmberColor}"/>
         <SolidColorBrush x:Key="RedBrush" Color="{StaticResource RedColor}"/>
         <SolidColorBrush x:Key="InputBrush" Color="#0C1322"/>
+        <!-- Semi-transparent panels so the game artwork shows through -->
+        <SolidColorBrush x:Key="GlassSurfaceBrush" Color="#C4111A2B"/>
+        <SolidColorBrush x:Key="GlassCardBrush" Color="#B80D1626"/>
+        <SolidColorBrush x:Key="GlassFooterBrush" Color="#B80E1728"/>
 
         <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
             <GradientStop Color="#5888FF" Offset="0"/>

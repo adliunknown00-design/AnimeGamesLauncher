@@ -74,6 +74,7 @@
     <Compile Include="Core\LauncherSettings.cs" />
     <Compile Include="Core\Models.cs" />
     <Compile Include="Core\PathUtil.cs" />
+    <Compile Include="Core\ProcessFamily.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="UI\DriveSummaryItem.cs" />
     <Compile Include="UI\EvictionItem.cs" />
@@ -84,6 +85,8 @@
   <ItemGroup>
     <Resource Include="Assets\AppIcon.png" />
     <Resource Include="Assets\Launcher.ico" />
+    <Resource Include="Assets\bg-zzz.jpg" />
+    <Resource Include="Assets\bg-starrail.jpg" />
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />

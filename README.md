@@ -49,6 +49,8 @@ Setiap game dikesan secara automatik di semua drive setempat pada lokasi lazim (
   - **OFF:** butang utama kembali menjadi **Main** (lancar exe game terus) dan butang kecil menjadi **Buka HoYoPlay / Buka Launcher …**. Ini tingkah laku versi 1.0.
   - Pilihan suis disimpan serta-merta ke `settings.ini` (`launch_mode`). Jika proses game dikesan berjalan, butang menjadi **Sedang berjalan** dan dinyahdayakan.
   - Nota: jika game dipindah tanpa junction, launcher rasmi mungkin masih merujuk lokasi lama; kekalkan suis junction ON supaya launcher terus berfungsi.
+- **Latar belakang karya anime** – latar tetingkap memaparkan karya seni **Zenless Zone Zero** dan **Honkai: Star Rail** yang bersilang pudar (crossfade) setiap 14 saat. Panel kad, jalur drive dan nota kaki menggunakan latar lut cahaya supaya karya seni kelihatan tanpa mengganggu pembacaan.
+- **Kembali selepas launcher ditutup** – apabila anda membuka launcher rasmi (atau terus game), Anime Games Launcher mengecil ke taskbar dan **muncul semula secara automatik** sebaik launcher/game itu ditutup. Aplikasi memantau keseluruhan pokok proses (contoh `launcher.exe` → `HYP.exe` / `Games.exe`, `NTEGlobalLauncher.exe` → `NTEGlobalGame.exe`), jadi tetingkap tidak kembali terlalu awal walaupun pelancar bootstrap keluar serta-merta. Tetingkap yang dimaksimumkan kembali dimaksimumkan; jika anda sendiri telah memulihkan tetingkap ketika launcher masih terbuka, ia tidak akan diubah.
 - **Pindah** – pindahkan mana-mana game ke mana-mana drive lain yang cukup ruang:
   - memilih drive tujuan (kad drive menunjukkan ruang kosong, lencana *Disyorkan* untuk drive paling lapang, atau *Ruang tidak cukup*);
   - **Kekalkan lokasi asal (junction)** (lalai ON) mencipta junction NTFS di lokasi lama supaya pelancar asal dan shortcut sedia ada terus berfungsi;
@@ -61,7 +63,7 @@ Setiap game dikesan secara automatik di semua drive setempat pada lokasi lazim (
 
 ## Pemasangan (installer)
 
-Cara paling mudah untuk memasang di PC: jalankan **`AnimeGamesLauncher-Setup-1.1.0.exe`** (dalam folder `dist\` selepas dibina, atau dari halaman [Releases](https://github.com/adliunknown00-design/AnimeGamesLauncher/releases) di GitHub).
+Cara paling mudah untuk memasang di PC: jalankan **`AnimeGamesLauncher-Setup-1.2.0.exe`** (dalam folder `dist\` selepas dibina, atau dari halaman [Releases](https://github.com/adliunknown00-design/AnimeGamesLauncher/releases) di GitHub).
 
 - Pemasangan **untuk pengguna semasa** di `%LOCALAPPDATA%\Programs\AnimeGamesLauncher` – tidak memerlukan hak administrator semasa memasang.
 - Mencipta pintasan di **Menu Mula** (folder *Anime Games Launcher*, termasuk *Nyahpasang Anime Games Launcher*) dan **Desktop**.
@@ -75,7 +77,7 @@ Cara paling mudah untuk memasang di PC: jalankan **`AnimeGamesLauncher-Setup-1.1
 
 1. Pasang menggunakan pemasang di atas (atau terus jalankan `dist\AnimeGamesLauncher.exe`; Windows akan meminta kebenaran administrator – ini perlu untuk membaca/menulis dalam `C:\Program Files\...` dan mencipta junction).
 2. Tunggu senarai game dan saiz selesai diimbas. Kad yang saiznya masih "…" belum boleh dipindahkan.
-3. Untuk bermain atau mengemas kini: klik butang utama kad (**Buka HoYoPlay / Buka Gryphline / Buka NTE / …**) untuk membuka launcher rasmi dan uruskan kemas kini di sana. Untuk melancarkan game terus tanpa launcher, klik **Main terus**; matikan suis **Buka melalui launcher** jika anda mahu semua butang utama kembali menjadi **Main**.
+3. Untuk bermain atau mengemas kini: klik butang utama kad (**Buka HoYoPlay / Buka Gryphline / Buka NTE / …**) untuk membuka launcher rasmi dan uruskan kemas kini di sana. Untuk melancarkan game terus tanpa launcher, klik **Main terus**; matikan suis **Buka melalui launcher** jika anda mahu semua butang utama kembali menjadi **Main**. Anime Games Launcher akan mengecil ketika launcher/game berjalan dan muncul semula sendiri apabila anda menutupnya.
 4. Untuk memindahkan game: klik **Pindah** pada kad → pilih drive tujuan → semak ruang dan senarai langkah → klik **Mula Pindah**.
 5. Tutup game (dan elakkan kemas kini pelancar) semasa pindahan berjalan. Jangan tutup aplikasi ketika menyalin; jika ditutup, pilih **Batalkan** dahulu.
 
@@ -164,7 +166,8 @@ cd "C:\Users\WINDOWS 11\AnimeGamesLauncher"
 | `tools\ui-test-real.ps1` | Panduan bukan pemusnah pada pustaka sebenar: mengesahkan game dikean, membuka dialog Pindah Silver Palace, menyemak sasaran C: dan D:, senarai "buat ruang" dan menutup dialog. **Tidak** mengklik Mula Pindah. Tangkapan skrin ke `tools\ui\`. |
 | `tools\ui-test-e2e.ps1` | Ujian hujung-ke-hujung aliran **buat ruang** menggunakan folder game dummy (didaftarkan melalui `settings.ini`): pindah dummy Silver Palace `E:` → `D:` sambil memindahkan dummy Petit Planet `D:` → `G:` dahulu. Mengesahkan skrin keputusan, fail, junction dan `settings.ini`, kemudian memulihkan `settings.ini` dan memadam semua artifak. |
 | `tools\ui-test-modes.ps1` | Menguji **pindah tanpa junction** (folder lama dipadam, keutamaan disimpan) dan **Batalkan semasa menyalin** (sumber utuh, destinasi separa dipadam). Juga membersihkan semua artifak. |
-| `tools\ui-test-wrapper.ps1` | Menguji **mod pembalut (launcher)**: suis `Buka melalui launcher` ON secara lalai, butang utama membuka launcher (HoYoPlay untuk Genshin sebenar, dummy `NTEGlobalLauncher.exe` untuk NTE dummy), **Main terus** melancar exe game terus, menukar suis OFF/ON menyimpan `launch_mode` dan menukar kapsyen butang. Guna exe dummy yang hanya menulis fail penanda; tiada launcher/game sebenar dilancarkan. |
+| `tools\ui-test-wrapper.ps1` | Menguji **mod pembalut (launcher)**: suis `Buka melalui launcher` ON secara lalai, butang utama membuka launcher (HoYoPlay untuk Genshin sebenar, dummy `NTEGlobalLauncher.exe` untuk NTE dummy), **Main terus** melancar exe game terus, menukar suis OFF/ON menyimpan `launch_mode` dan menukar kapsyen butang, serta tetingkap mengecil ketika dilancarkan dan muncul semula selepas ditutup (20 semakan). Guna exe dummy yang hanya menulis fail penanda; tiada launcher/game sebenar dilancarkan. |
+| `tools\ui-test-return.ps1` | Menguji ciri **kembali selepas launcher ditutup** (10 semakan): dummy `NTEGlobalLauncher.exe` memulakan proses anak `NTEHelper.exe` yang kekal hidup selepas ia keluar, dan tetingkap harus kekal mengecil sehingga **kedua-duanya** tamat, kemudian muncul semula sendiri. Turut menguji **Main terus** dan tetingkap yang dimaksimumkan kembali dimaksimumkan. |
 | `tools\shot.ps1` | Mengambil tangkapan skrin tetingkap utama. |
 
 Semua ujian UI memerlukan `.\build.ps1 -UiBuild` dahulu dan dijalankan dari prompt PowerShell biasa (tidak perlu elevated).
@@ -186,12 +189,13 @@ AnimeGamesLauncher\
 │  ├─ App.xaml / App.xaml.cs      Tema gelap navy + aksen biru-ungu
 │  ├─ MainWindow.xaml(.cs)        UI dan logik aplikasi
 │  ├─ app.manifest                requireAdministrator
-│  ├─ Assets\Launcher.ico, AppIcon.png
+│  ├─ Assets\Launcher.ico, AppIcon.png, bg-zzz.jpg, bg-starrail.jpg
 │  ├─ Core\
 │  │  ├─ GameCatalog.cs           8 definisi game + pengesanan (termasuk resolusi junction)
 │  │  ├─ GameMoveService.cs       Enjin pindah: sahkan → salin → sahkan → padam/junction
 │  │  ├─ FolderScanner.cs         Imbasan saiz & pemadaman selamat (tidak ikut reparse point)
 │  │  ├─ PathUtil.cs              Normalisasi laluan, FormatBytes, ResolveFinalPath (Win32)
+│  │  ├─ ProcessFamily.cs         Pantau pokok proses (launcher → anak → game) untuk ciri kembali
 │  │  ├─ DriveService.cs          Senarai drive & cadangan drive
 │  │  ├─ LauncherSettings.cs      settings.ini (laluan tersuai, keutamaan junction, mod launcher)
 │  │  └─ Models.cs                DriveEntry, GameMoveOptions, MoveResult, MoveProgress…
@@ -216,4 +220,4 @@ Diterbitkan di bawah [MIT License](LICENSE) © 2026 adliunknown00-design.
 
 Anda bebas menggunakan, menyalin, mengubah suai, menggabungkan, menerbitkan, mengedar, memberi lesen kecil dan/atau menjual salinan perisian ini, dengan syarat notis hak cipta dan kebenaran ini disertakan dalam semua salinan. Perisian disediakan **"sebagaimana adanya"** tanpa sebarang waranti, nyata atau tersirat.
 
-Nota: lesen ini meliputi kod sumber Anime Games Launcher sahaja, bukan game, launcher rasmi (HoYoPlay, Kuro, Gryphline, Silver Palace, NTE) atau tanda dagangan pihak ketiga.
+Nota: lesen ini meliputi kod sumber Anime Games Launcher sahaja, bukan game, launcher rasmi (HoYoPlay, Kuro, Gryphline, Silver Palace, NTE) atau tanda dagangan pihak ketiga. Gambar latar (`bg-zzz.jpg`, `bg-starrail.jpg`) ialah karya seni rasmi **Zenless Zone Zero** dan **Honkai: Star Rail** © HoYoverse / miHoYo, digunakan sebagai latar peminat dan bukan di bawah lesen MIT.

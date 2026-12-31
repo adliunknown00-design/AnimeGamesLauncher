@@ -5,11 +5,13 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using AnimeGamesLauncher.Core;
 using AnimeGamesLauncher.UI;
@@ -65,6 +67,19 @@ namespace AnimeGamesLauncher
         private CancellationTokenSource _scanCts;
         private bool _checkingRunning;
         private DispatcherTimer _runningTimer;
+
+        // Launch sessions: minimize while the official launcher / game runs, return when it closes.
+        private readonly HashSet<Guid> _launchSessions = new HashSet<Guid>();
+        private readonly CancellationTokenSource _lifetimeCts = new CancellationTokenSource();
+        private bool _minimizedForSession;
+        private WindowState _stateBeforeLaunch = WindowState.Normal;
+
+        // Background artwork (ZZZ / Honkai: Star Rail crossfade)
+        private DispatcherTimer _backgroundTimer;
+        private bool _backgroundShowingStarRail;
+
+        [DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr hWnd);
 
         // Move dialog state
         private GameCardItem _moveGame;
@@ -130,7 +145,20 @@ namespace AnimeGamesLauncher
             _runningTimer.Interval = TimeSpan.FromSeconds(3);
             _runningTimer.Tick += RunningTimer_Tick;
             _runningTimer.Start();
+            _backgroundTimer = new DispatcherTimer();
+            _backgroundTimer.Interval = TimeSpan.FromSeconds(14);
+            _backgroundTimer.Tick += BackgroundTimer_Tick;
+            _backgroundTimer.Start();
             await RescanAsync(true);
+        }
+
+        private void BackgroundTimer_Tick(object sender, EventArgs e)
+        {
+            // BgImageZzz stays underneath; the Star Rail layer fades in and out on top of it.
+            _backgroundShowingStarRail = !_backgroundShowingStarRail;
+            DoubleAnimation fade = new DoubleAnimation(_backgroundShowingStarRail ? 1.0 : 0.0, TimeSpan.FromMilliseconds(1400));
+            fade.EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut };
+            BgImageStarRail.BeginAnimation(UIElement.OpacityProperty, fade);
         }
 
         private void CancelScan()
@@ -463,12 +491,75 @@ namespace AnimeGamesLauncher
                 ProcessStartInfo info = new ProcessStartInfo(exePath);
                 info.UseShellExecute = true;
                 if (!string.IsNullOrEmpty(workingDirectory) && Directory.Exists(workingDirectory)) info.WorkingDirectory = workingDirectory;
-                Process.Start(info);
+                DateTime startedUtc = DateTime.UtcNow;
+                Process started = Process.Start(info);
+                if (started == null) return;
+                int pid = 0;
+                try { pid = started.Id; } catch { }
+                started.Dispose();
+                if (pid > 0) BeginLaunchSession(pid, startedUtc);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(this, "Tidak dapat membuka " + Path.GetFileName(exePath) + ":\n" + ex.Message, "Anime Games Launcher", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
+        }
+
+        private void BeginLaunchSession(int rootPid, DateTime startedUtc)
+        {
+            // Minimize while the launcher/game is open and watch the whole process family (many
+            // official launchers start a second exe and exit at once). EndLaunchSession restores
+            // this window once every process of the family has closed.
+            Guid session = Guid.NewGuid();
+            _launchSessions.Add(session);
+            if (WindowState != WindowState.Minimized)
+            {
+                _stateBeforeLaunch = WindowState;
+                _minimizedForSession = true;
+            }
+            else if (!_minimizedForSession)
+            {
+                _stateBeforeLaunch = WindowState.Normal;
+                _minimizedForSession = true;
+            }
+            WindowState = WindowState.Minimized;
+
+            CancellationToken token = _lifetimeCts.Token;
+            Task.Run(() => ProcessFamily.WaitForFamilyExit(rootPid, startedUtc, token)).ContinueWith(task =>
+            {
+                if (task.IsFaulted || task.IsCanceled || token.IsCancellationRequested) return;
+                Dispatcher.BeginInvoke(new Action(() => EndLaunchSession(session)));
+            });
+        }
+
+        private void EndLaunchSession(Guid session)
+        {
+            if (!_launchSessions.Remove(session)) return;
+            if (_launchSessions.Count > 0) return;
+            if (_lifetimeCts.IsCancellationRequested || _allowClose) return;
+            if (!_minimizedForSession) return;
+            _minimizedForSession = false;
+            // If the user already restored the window by hand, leave it where it is.
+            if (WindowState != WindowState.Minimized) return;
+
+            WindowState = _stateBeforeLaunch == WindowState.Maximized ? WindowState.Maximized : WindowState.Normal;
+            Show();
+            BringToFront();
+        }
+
+        private void BringToFront()
+        {
+            // Windows may refuse SetForegroundWindow from a background process; briefly marking the
+            // window Topmost reliably brings it back above whatever closed last.
+            bool wasTopmost = Topmost;
+            Topmost = true;
+            Topmost = wasTopmost;
+            Activate();
+            try
+            {
+                SetForegroundWindow(new System.Windows.Interop.WindowInteropHelper(this).Handle);
+            }
+            catch { }
         }
 
         private async void FindFolderButton_Click(object sender, RoutedEventArgs e)
@@ -1363,7 +1454,11 @@ namespace AnimeGamesLauncher
 
         private void Window_Closing(object sender, CancelEventArgs e)
         {
-            if (_allowClose) return;
+            if (_allowClose)
+            {
+                ShutdownWatchers();
+                return;
+            }
 
             if (_isMoving)
             {
@@ -1379,7 +1474,14 @@ namespace AnimeGamesLauncher
                 return;
             }
 
+            ShutdownWatchers();
+        }
+
+        private void ShutdownWatchers()
+        {
             if (_runningTimer != null) _runningTimer.Stop();
+            if (_backgroundTimer != null) _backgroundTimer.Stop();
+            try { _lifetimeCts.Cancel(); } catch { }
             CancelScan();
         }
     }
