@@ -49,7 +49,7 @@ Setiap game dikesan secara automatik di semua drive setempat pada lokasi lazim (
   - **OFF:** butang utama kembali menjadi **Main** (lancar exe game terus) dan butang kecil menjadi **Buka HoYoPlay / Buka Launcher …**. Ini tingkah laku versi 1.0.
   - Pilihan suis disimpan serta-merta ke `settings.ini` (`launch_mode`). Jika proses game dikesan berjalan, butang menjadi **Sedang berjalan** dan dinyahdayakan.
   - Nota: jika game dipindah tanpa junction, launcher rasmi mungkin masih merujuk lokasi lama; kekalkan suis junction ON supaya launcher terus berfungsi.
-- **Latar belakang karya anime** – latar tetingkap memaparkan karya seni **Zenless Zone Zero** dan **Honkai: Star Rail** yang bersilang pudar (crossfade) setiap 14 saat. Panel kad, jalur drive dan nota kaki menggunakan latar lut cahaya supaya karya seni kelihatan tanpa mengganggu pembacaan.
+- **Latar belakang & karya seni game** – latar tetingkap memaparkan karya seni **Zenless Zone Zero** dan **Honkai: Star Rail** yang bersilang pudar (crossfade) setiap 14 saat, dengan panel lut cahaya supaya karya seni kelihatan tanpa mengganggu pembacaan. Setiap **kotak pilihan game** pula memaparkan karya seni rasmi game itu sendiri di bahagian atas kad (Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Petit Planet, Neverness To Everness, Wuthering Waves, Silver Palace, Arknights: Endfield); kad game yang belum dipasang dipaparkan lebih malap.
 - **Kembali selepas launcher ditutup** – apabila anda membuka launcher rasmi (atau terus game), Anime Games Launcher mengecil ke taskbar dan **muncul semula secara automatik** sebaik launcher/game itu ditutup. Aplikasi memantau keseluruhan pokok proses (contoh `launcher.exe` → `HYP.exe` / `Games.exe`, `NTEGlobalLauncher.exe` → `NTEGlobalGame.exe`), jadi tetingkap tidak kembali terlalu awal walaupun pelancar bootstrap keluar serta-merta. Tetingkap yang dimaksimumkan kembali dimaksimumkan; jika anda sendiri telah memulihkan tetingkap ketika launcher masih terbuka, ia tidak akan diubah.
 - **Pindah** – pindahkan mana-mana game ke mana-mana drive lain yang cukup ruang:
   - memilih drive tujuan (kad drive menunjukkan ruang kosong, lencana *Disyorkan* untuk drive paling lapang, atau *Ruang tidak cukup*);
@@ -63,7 +63,7 @@ Setiap game dikesan secara automatik di semua drive setempat pada lokasi lazim (
 
 ## Pemasangan (installer)
 
-Cara paling mudah untuk memasang di PC: jalankan **`AnimeGamesLauncher-Setup-1.2.0.exe`** (dalam folder `dist\` selepas dibina, atau dari halaman [Releases](https://github.com/adliunknown00-design/AnimeGamesLauncher/releases) di GitHub).
+Cara paling mudah untuk memasang di PC: jalankan **`AnimeGamesLauncher-Setup-1.2.1.exe`** (dalam folder `dist\` selepas dibina, atau dari halaman [Releases](https://github.com/adliunknown00-design/AnimeGamesLauncher/releases) di GitHub).
 
 - Pemasangan **untuk pengguna semasa** di `%LOCALAPPDATA%\Programs\AnimeGamesLauncher` – tidak memerlukan hak administrator semasa memasang.
 - Mencipta pintasan di **Menu Mula** (folder *Anime Games Launcher*, termasuk *Nyahpasang Anime Games Launcher*) dan **Desktop**.
@@ -189,7 +189,7 @@ AnimeGamesLauncher\
 │  ├─ App.xaml / App.xaml.cs      Tema gelap navy + aksen biru-ungu
 │  ├─ MainWindow.xaml(.cs)        UI dan logik aplikasi
 │  ├─ app.manifest                requireAdministrator
-│  ├─ Assets\Launcher.ico, AppIcon.png, bg-zzz.jpg, bg-starrail.jpg
+│  ├─ Assets\Launcher.ico, AppIcon.png, bg-zzz.jpg, bg-starrail.jpg, games\*.jpg
 │  ├─ Core\
 │  │  ├─ GameCatalog.cs           8 definisi game + pengesanan (termasuk resolusi junction)
 │  │  ├─ GameMoveService.cs       Enjin pindah: sahkan → salin → sahkan → padam/junction
@@ -220,4 +220,4 @@ Diterbitkan di bawah [MIT License](LICENSE) © 2026 adliunknown00-design.
 
 Anda bebas menggunakan, menyalin, mengubah suai, menggabungkan, menerbitkan, mengedar, memberi lesen kecil dan/atau menjual salinan perisian ini, dengan syarat notis hak cipta dan kebenaran ini disertakan dalam semua salinan. Perisian disediakan **"sebagaimana adanya"** tanpa sebarang waranti, nyata atau tersirat.
 
-Nota: lesen ini meliputi kod sumber Anime Games Launcher sahaja, bukan game, launcher rasmi (HoYoPlay, Kuro, Gryphline, Silver Palace, NTE) atau tanda dagangan pihak ketiga. Gambar latar (`bg-zzz.jpg`, `bg-starrail.jpg`) ialah karya seni rasmi **Zenless Zone Zero** dan **Honkai: Star Rail** © HoYoverse / miHoYo, digunakan sebagai latar peminat dan bukan di bawah lesen MIT.
+Nota: lesen ini meliputi kod sumber Anime Games Launcher sahaja, bukan game, launcher rasmi (HoYoPlay, Kuro, Gryphline, Silver Palace, NTE) atau tanda dagangan pihak ketiga. Gambar latar (`bg-zzz.jpg`, `bg-starrail.jpg`) dan karya seni kad (`Assets\games\*.jpg`) ialah karya seni rasmi masing-masing pemilik hak cipta – **Zenless Zone Zero**, **Honkai: Star Rail**, **Genshin Impact** dan **Petit Planet** © HoYoverse / miHoYo; **Wuthering Waves** © Kuro Games; **Arknights: Endfield** © Gryphline / Hypergryph; **Neverness To Everness** dan **Silver Palace** © pemilik masing-masing – digunakan sebagai latar peminat dan bukan di bawah lesen MIT.

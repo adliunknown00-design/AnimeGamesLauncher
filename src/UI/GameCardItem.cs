@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using AnimeGamesLauncher.Core;
 
 namespace AnimeGamesLauncher.UI
@@ -34,7 +35,34 @@ namespace AnimeGamesLauncher.UI
             Definition = definition;
             BannerBrush = UiUtil.Gradient(definition.Color1, definition.Color2);
             EmblemRingBrush = UiUtil.Hex(definition.Color1);
+            BannerImage = LoadArtwork(definition.Id);
             _detected = new DetectedGame { Definition = definition, IsInstalled = false };
+        }
+
+        /// <summary>Official key artwork shown at the top of the card (embedded resource Assets/games/&lt;id&gt;.jpg).</summary>
+        public ImageSource BannerImage { get; private set; }
+
+        /// <summary>Artwork is shown at full strength when installed and dimmed when the game is not installed.</summary>
+        public double ArtworkOpacity { get { return _detected.IsInstalled ? 1.0 : 0.55; } }
+
+        private static ImageSource LoadArtwork(string id)
+        {
+            try
+            {
+                BitmapImage image = new BitmapImage();
+                image.BeginInit();
+                image.UriSource = new Uri("pack://application:,,,/Assets/games/" + id + ".jpg", UriKind.Absolute);
+                image.DecodePixelWidth = 640; // the card banner is 314 wide; this keeps memory low
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.EndInit();
+                image.Freeze();
+                return image;
+            }
+            catch
+            {
+                // Fall back to the plain gradient banner if an artwork file is ever missing.
+                return null;
+            }
         }
 
         public GameDefinition Definition { get; private set; }
@@ -290,7 +318,7 @@ namespace AnimeGamesLauncher.UI
                 "HasLauncher", "HasGameExe", "UsesLauncher",
                 "InstalledVisibility", "NotInstalledVisibility", "LinkVisibility", "CardLinkVisibility",
                 "LinkText", "LinkToolTip", "PathText", "PathToolTip", "SizeText", "StatusText", "StatusBackground", "StatusForeground",
-                "FindFolderButtonText", "SizeKnown", "SizeBytes", "CanMove"
+                "FindFolderButtonText", "SizeKnown", "SizeBytes", "CanMove", "ArtworkOpacity"
             };
             foreach (string name in names) Raise(name);
             RaisePrimaryActions();

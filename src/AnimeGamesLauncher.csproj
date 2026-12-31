@@ -87,6 +87,7 @@
     <Resource Include="Assets\Launcher.ico" />
     <Resource Include="Assets\bg-zzz.jpg" />
     <Resource Include="Assets\bg-starrail.jpg" />
+    <Resource Include="Assets\games\*.jpg" />
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
