@@ -22,6 +22,7 @@ Pelancar desktop Windows untuk mengurus, melancarkan dan memindahkan **8 game an
 - [Ujian](#ujian)
 - [Struktur projek](#struktur-projek)
 - [Had dan perkara yang perlu diketahui](#had-dan-perkara-yang-perlu-diketahui)
+- [Lesen](#lesen)
 
 ## Game yang disokong
 
@@ -173,6 +174,7 @@ Semua ujian UI memerlukan `.\build.ps1 -UiBuild` dahulu dan dijalankan dari prom
 ```
 AnimeGamesLauncher\
 ├─ build.ps1                      Skrip bina (MSBuild + Roslyn + NSIS)
+├─ LICENSE                        Lesen MIT
 ├─ .gitignore                     Fail binaan/tempatan yang tidak dijejak git
 ├─ dist\                          Hasil binaan (tidak dijejak): AnimeGamesLauncher.exe,
 │                                 AnimeGamesLauncher.exe.config, AnimeGamesLauncher-Setup-x.y.z.exe
@@ -207,3 +209,11 @@ AnimeGamesLauncher\
 - **Folder rangkaian** boleh dipilih sebagai sasaran tetapi tanpa junction (dan amaran dipaparkan).
 - **Imbasan saiz** berjalan di latar belakang satu demi satu; butang Pindah untuk game yang saiznya belum diketahui dilumpuhkan sehingga imbasan selesai.
 - Untuk memulihkan game ke lokasi asal, gunakan aliran **Pindah** yang sama (pilih drive asal). Junction lama akan dipaut semula dengan selamat.
+
+## Lesen
+
+Diterbitkan di bawah [MIT License](LICENSE) © 2026 adliunknown00-design.
+
+Anda bebas menggunakan, menyalin, mengubah suai, menggabungkan, menerbitkan, mengedar, memberi lesen kecil dan/atau menjual salinan perisian ini, dengan syarat notis hak cipta dan kebenaran ini disertakan dalam semua salinan. Perisian disediakan **"sebagaimana adanya"** tanpa sebarang waranti, nyata atau tersirat.
+
+Nota: lesen ini meliputi kod sumber Anime Games Launcher sahaja, bukan game, launcher rasmi (HoYoPlay, Kuro, Gryphline, Silver Palace, NTE) atau tanda dagangan pihak ketiga.
