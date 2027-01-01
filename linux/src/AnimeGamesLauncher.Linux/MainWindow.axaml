@@ -1,0 +1,532 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:AnimeGamesLauncher.Linux.UI"
+        xmlns:primitives="using:Avalonia.Controls.Primitives"
+        x:Class="AnimeGamesLauncher.Linux.MainWindow"
+        Title="Anime Games Launcher" Icon="/Assets/AppIcon.png" Width="1420" Height="950" MinWidth="1040" MinHeight="680"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource BgBrush}"
+        Opened="Window_Opened" Closing="Window_Closing">
+
+  <Grid ClipToBounds="True">
+    <!-- Game artwork background: Zenless Zone Zero and Honkai: Star Rail (crossfade) -->
+    <Grid IsHitTestVisible="False">
+      <Image x:Name="BgImageZzz" Source="avares://AnimeGamesLauncher.Linux/Assets/bg-zzz.jpg" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      <Image x:Name="BgImageStarRail" Source="avares://AnimeGamesLauncher.Linux/Assets/bg-starrail.jpg" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0"/>
+      <Border>
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Color="#D9070B14" Offset="0"/>
+            <GradientStop Color="#B8070B14" Offset="0.28"/>
+            <GradientStop Color="#A6070B14" Offset="0.55"/>
+            <GradientStop Color="#C7070B14" Offset="0.80"/>
+            <GradientStop Color="#E6070B14" Offset="1"/>
+          </LinearGradientBrush>
+        </Border.Background>
+      </Border>
+      <Border>
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+            <GradientStop Color="#A6070B14" Offset="0"/>
+            <GradientStop Color="#33070B14" Offset="0.42"/>
+            <GradientStop Color="#00070B14" Offset="0.7"/>
+          </LinearGradientBrush>
+        </Border.Background>
+      </Border>
+    </Grid>
+
+    <!-- Subtle ambient glows -->
+    <Ellipse Width="820" Height="820" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-430,-280,0" IsHitTestVisible="False">
+      <Ellipse.Fill>
+        <RadialGradientBrush>
+          <GradientStop Color="#225B8DFF" Offset="0"/>
+          <GradientStop Color="#005B8DFF" Offset="1"/>
+        </RadialGradientBrush>
+      </Ellipse.Fill>
+    </Ellipse>
+    <Ellipse Width="720" Height="720" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-330,0,0,-430" IsHitTestVisible="False">
+      <Ellipse.Fill>
+        <RadialGradientBrush>
+          <GradientStop Color="#1C8B6CFF" Offset="0"/>
+          <GradientStop Color="#008B6CFF" Offset="1"/>
+        </RadialGradientBrush>
+      </Ellipse.Fill>
+    </Ellipse>
+
+    <!-- Main content -->
+    <Grid Margin="30,20,30,18">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+
+      <!-- Header -->
+      <Grid Grid.Row="0">
+        <StackPanel Orientation="Horizontal">
+          <Border Width="52" Height="52" CornerRadius="15" Background="{DynamicResource AccentGradient}" BoxShadow="0 4 22 0 #525B8DFF">
+            <TextBlock Text="&#x25B6;" FontFamily="DejaVu Sans, Noto Sans Symbols, Noto Sans Symbols 2, Segoe UI Symbol, Inter" FontSize="19" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="3,0,0,0"/>
+          </Border>
+          <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="Anime Games Launcher" FontSize="25" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
+              <Border Background="#1A2B4D" CornerRadius="7" Padding="8,2" Margin="10,5,0,0" VerticalAlignment="Center">
+                <TextBlock Text="v1.3.0" FontSize="10.5" Foreground="#9DBBFF" FontWeight="SemiBold"/>
+              </Border>
+              <Border x:Name="PreviewBadge" Background="#4A3413" CornerRadius="7" Padding="8,2" Margin="8,5,0,0" VerticalAlignment="Center" IsVisible="False">
+                <TextBlock Text="{ui:Loc Lx_Preview_Badge}" FontSize="10" Foreground="#FFD68A" FontWeight="SemiBold"/>
+              </Border>
+            </StackPanel>
+            <TextBlock Text="{ui:Loc Header_Subtitle}" FontSize="12.5" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0"/>
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <CheckBox x:Name="LauncherModeToggle" Theme="{DynamicResource ToggleSwitch}" IsCheckedChanged="LauncherModeToggle_Changed" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip.Tip="{ui:Loc Lx_Header_LauncherModeTip}"/>
+          <TextBlock Text="{ui:Loc Header_LauncherMode}" FontSize="12" Foreground="#CFE0FF" VerticalAlignment="Center" Margin="0,0,16,0" ToolTip.Tip="{ui:Loc Lx_Header_LauncherModeTip}"/>
+          <ComboBox x:Name="LanguageComboBox" Theme="{DynamicResource DarkComboBox}" Width="138" Height="32" Margin="0,0,10,0" VerticalAlignment="Center" SelectionChanged="LanguageComboBox_SelectionChanged" ToolTip.Tip="{ui:Loc Header_LanguageTip}">
+            <ComboBoxItem Content="Bahasa Melayu" Tag="ms"/>
+            <ComboBoxItem Content="English" Tag="en"/>
+          </ComboBox>
+          <TextBlock x:Name="HeaderStatsText" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+          <Button x:Name="RefreshButton" Theme="{DynamicResource GhostButton}" Click="RefreshButton_Click" ToolTip.Tip="{ui:Loc Header_RefreshTip}" AutomationProperties.Name="{ui:Loc Header_Refresh}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="&#x21BB;" FontFamily="DejaVu Sans, Noto Sans Symbols, Noto Sans Symbols 2, Segoe UI Symbol, Inter" FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0"/>
+              <TextBlock Text="{ui:Loc Header_Refresh}" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- Drive strip -->
+      <Border Grid.Row="1" Background="{DynamicResource GlassSurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="16" Padding="10" Margin="0,16,0,0">
+        <ItemsControl x:Name="DrivesStrip">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <primitives:UniformGrid Columns="4"/>
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Background="{DynamicResource GlassCardBrush}" CornerRadius="13" Padding="14,11" Margin="4">
+                <StackPanel>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Name}" FontSize="15.5" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding Name}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding FreeText}" FontSize="13" FontWeight="SemiBold" Foreground="#CFE0FF" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,1,0,0">
+                    <TextBlock Text="{Binding Label}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                    <Border Grid.Column="1" Background="#143D31" CornerRadius="6" Padding="7,2" Margin="6,0,0,0" VerticalAlignment="Center" IsVisible="{Binding BadgeVisible}">
+                      <TextBlock Text="{Binding BadgeText}" FontSize="9.5" FontWeight="SemiBold" Foreground="#8FE8C4"/>
+                    </Border>
+                  </Grid>
+                  <ProgressBar Theme="{DynamicResource SlimProgress}" Value="{Binding UsedPercent}" Minimum="0" Maximum="100" Height="5" CornerRadius="2.5" Margin="0,8,0,0"/>
+                  <TextBlock Text="{Binding FooterText}" FontSize="10.5" Foreground="#7F90AD" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+
+      <!-- Section label -->
+      <Grid Grid.Row="2" Margin="4,18,4,10" ColumnDefinitions="*,Auto">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Text="{ui:Loc Library_Title}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+          <TextBlock x:Name="LibraryStatsText" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+        </StackPanel>
+        <TextBlock Grid.Column="1" Text="{ui:Loc Lx_Library_Hint}" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource MutedBrush}"/>
+      </Grid>
+
+      <!-- Library -->
+      <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0">
+        <ItemsControl x:Name="GamesList">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel/>
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Width="314" Height="284" Margin="0,0,13,11" CornerRadius="18" Background="{DynamicResource GlassSurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                <Grid>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="128"/>
+                    <RowDefinition Height="*"/>
+                  </Grid.RowDefinitions>
+
+                  <!-- Banner: official game artwork with readable scrims -->
+                  <Border Grid.Row="0" CornerRadius="17,17,0,0" Background="{Binding BannerBrush}" ClipToBounds="True">
+                    <Grid>
+                      <Image Source="{Binding BannerImage}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="{Binding ArtworkOpacity}" IsHitTestVisible="False"/>
+                      <Border IsHitTestVisible="False">
+                        <Border.Background>
+                          <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                            <GradientStop Color="#59070B14" Offset="0"/>
+                            <GradientStop Color="#00070B14" Offset="0.32"/>
+                            <GradientStop Color="#4D070B14" Offset="0.60"/>
+                            <GradientStop Color="#E6070B14" Offset="1"/>
+                          </LinearGradientBrush>
+                        </Border.Background>
+                      </Border>
+                      <Border IsHitTestVisible="False">
+                        <Border.Background>
+                          <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                            <GradientStop Color="#59070B14" Offset="0"/>
+                            <GradientStop Color="#00070B14" Offset="0.48"/>
+                          </LinearGradientBrush>
+                        </Border.Background>
+                      </Border>
+                      <Grid Margin="14,12,14,11">
+                        <Border Background="#59000000" CornerRadius="7" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Top">
+                          <TextBlock Text="{Binding Publisher}" FontSize="10.5" FontWeight="SemiBold" Foreground="White"/>
+                        </Border>
+                        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Background="{Binding StatusBackground}" CornerRadius="7" Padding="8,3">
+                          <TextBlock Text="{Binding StatusText}" FontSize="10.5" FontWeight="SemiBold" Foreground="{Binding StatusForeground}"/>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                          <Border Width="42" Height="42" CornerRadius="12" Background="#40000000" BorderBrush="#73FFFFFF" BorderThickness="1">
+                            <TextBlock Text="{Binding Emblem}" FontSize="13.5" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                          </Border>
+                          <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" MaxWidth="222" ToolTip.Tip="{Binding Title}"/>
+                        </StackPanel>
+                      </Grid>
+                    </Grid>
+                  </Border>
+
+                  <!-- Body -->
+                  <StackPanel Grid.Row="1" Margin="16,10,16,12">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Grid.Column="0">
+                        <TextBlock Text="{ui:Loc Card_Location}" FontSize="9.5" Foreground="#6F7F9B" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding PathText}" FontSize="11.5" Foreground="#B7C6E2" FontFamily="DejaVu Sans Mono, Liberation Mono, Cascadia Mono, Consolas, monospace" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PathToolTip}" Margin="0,2,0,0"/>
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                        <TextBlock Text="{ui:Loc Card_Size}" FontSize="9.5" Foreground="#6F7F9B" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                        <TextBlock Text="{Binding SizeText}" FontSize="12" FontWeight="SemiBold" Foreground="#E7EEFC" HorizontalAlignment="Right" Margin="0,2,0,0"/>
+                      </StackPanel>
+                    </Grid>
+                    <TextBlock Text="{Binding LinkText}" IsVisible="{Binding LinkVisible}" FontSize="10.5" Foreground="#FFD68A" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding LinkToolTip}" Margin="0,6,0,0"/>
+
+                    <Grid Margin="0,12,0,0" ColumnDefinitions="*,Auto">
+                      <Button Grid.Column="0" Theme="{DynamicResource SmallPrimaryButton}" Click="PlayButton_Click" Tag="{Binding}" IsEnabled="{Binding CanPlay}" ToolTip.Tip="{Binding PlayToolTip}" AutomationProperties.Name="{Binding PlayButtonText}">
+                        <StackPanel Orientation="Horizontal">
+                          <TextBlock Text="&#x25B6;" FontFamily="DejaVu Sans, Noto Sans Symbols, Noto Sans Symbols 2, Segoe UI Symbol, Inter" FontSize="9" VerticalAlignment="Center" Margin="0,1,7,0" IsVisible="{Binding PlayIconVisible}"/>
+                          <TextBlock Text="{Binding PlayButtonText}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                      </Button>
+                      <Button Grid.Column="1" Theme="{DynamicResource SmallSecondaryButton}" Content="{ui:Loc Card_Move}" IsEnabled="{Binding CanMove}" Click="MoveButton_Click" Tag="{Binding}" Margin="8,0,0,0" ToolTip.Tip="{ui:Loc Card_MoveTip}"/>
+                    </Grid>
+
+                    <Grid Margin="0,7,0,0" MinHeight="24" ColumnDefinitions="*,Auto">
+                      <Button Grid.Column="0" Theme="{DynamicResource SmallGhostButton}" Content="{Binding SecondaryActionText}" IsVisible="{Binding SecondaryVisible}" Click="LauncherButton_Click" Tag="{Binding}" HorizontalAlignment="Left" ToolTip.Tip="{Binding SecondaryToolTip}"/>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Theme="{DynamicResource SmallGhostButton}" Classes.accent="{Binding HasCustomCommand}" Content="{Binding CommandButtonText}" IsVisible="{Binding CommandVisible}" Click="CommandButton_Click" Tag="{Binding}" ToolTip.Tip="{Binding CommandToolTip}" Margin="0,0,2,0"/>
+                        <Button Theme="{DynamicResource SmallGhostButton}" Content="{Binding FindFolderButtonText}" Click="FindFolderButton_Click" Tag="{Binding}" ToolTip.Tip="{ui:Loc Card_FindFolderTip}"/>
+                      </StackPanel>
+                    </Grid>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+
+      <!-- Footer note -->
+      <Border Grid.Row="4" Background="{DynamicResource GlassFooterBrush}" CornerRadius="12" Padding="12,9" Margin="0,6,0,0" BorderBrush="#1C2A44" BorderThickness="1">
+        <Grid ColumnDefinitions="Auto,*">
+          <TextBlock Text="&#x2139;" FontFamily="DejaVu Sans, Noto Sans Symbols, Noto Sans Symbols 2, Segoe UI Symbol, Inter" FontSize="13" Foreground="#8FB2FF" VerticalAlignment="Center" Margin="0,0,10,0"/>
+          <TextBlock Grid.Column="1" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" VerticalAlignment="Center"><Run Text="{ui:Loc Lx_Footer_NotePrefix}"/><Run Text="{ui:Loc Lx_Footer_NoteJunction}" Foreground="#C9D8F5"/><Run Text="{ui:Loc Lx_Footer_NoteSuffix}"/></TextBlock>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ============================ MOVE DIALOG ============================ -->
+    <Grid x:Name="MoveOverlay" IsVisible="False" Background="#C4070B13">
+      <Border Width="980" MaxHeight="860" Margin="16" VerticalAlignment="Center" HorizontalAlignment="Center" Background="{DynamicResource SurfaceBrush}" BorderBrush="#31415F" BorderThickness="1" CornerRadius="20">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+
+          <Grid Grid.Row="0" Margin="24,20,20,10" ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="{ui:Loc Move_Kicker}" FontSize="10.5" FontWeight="Bold" Foreground="#8FB2FF"/>
+              <TextBlock x:Name="MoveTitleText" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" Margin="0,3,0,0"/>
+              <TextBlock x:Name="MoveSubtitleText" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+            <Button x:Name="MoveXButton" Grid.Column="1" Theme="{DynamicResource GhostButton}" Content="&#x2715;" FontSize="13" VerticalAlignment="Top" Click="MoveCloseButton_Click" ToolTip.Tip="{ui:Loc Common_Close}"/>
+          </Grid>
+
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="24,0,18,0">
+            <StackPanel Margin="0,0,6,0">
+              <!-- Source -->
+              <Border Background="#0C1424" CornerRadius="14" Padding="14" BorderBrush="#1E2C45" BorderThickness="1">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Border x:Name="MoveSourceTile" Grid.Column="0" Width="44" Height="44" CornerRadius="12" Background="{DynamicResource AccentGradient}">
+                    <TextBlock x:Name="MoveSourceEmblem" FontSize="13" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="12,0,10,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="MoveSourceName" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                    <TextBlock x:Name="MoveSourcePath" FontSize="11" Foreground="{DynamicResource MutedBrush}" FontFamily="DejaVu Sans Mono, Liberation Mono, Cascadia Mono, Consolas, monospace" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                    <TextBlock x:Name="MoveSourceLink" FontSize="10.5" Foreground="#FFD68A" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" IsVisible="False"/>
+                  </StackPanel>
+                  <TextBlock x:Name="MoveSourceSize" Grid.Column="2" FontSize="14" FontWeight="SemiBold" Foreground="#E7EEFC" VerticalAlignment="Center"/>
+                </Grid>
+              </Border>
+
+              <!-- Target drives -->
+              <TextBlock Text="{ui:Loc Move_TargetTitle}" FontSize="13.5" FontWeight="SemiBold" Foreground="#BFD3FF" Margin="0,18,0,0"/>
+              <TextBlock Text="{ui:Loc Lx_Move_TargetSubtitle}" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,3,0,10" TextWrapping="Wrap"/>
+              <ItemsControl x:Name="TargetDrivesList">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel/>
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <RadioButton Theme="{DynamicResource TargetDriveCard}" GroupName="MoveTarget" IsCheckedChanged="TargetDrive_Changed"
+                                 IsChecked="{Binding IsSelected, Mode=TwoWay}" IsEnabled="{Binding CanSelect}">
+                      <StackPanel Width="232">
+                        <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}"/>
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0">
+                          <TextBlock Text="{Binding Label}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                          <Border Grid.Column="1" Background="{Binding BadgeBackground}" CornerRadius="6" Padding="6,2" Margin="6,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding BadgeText}" FontSize="9.5" FontWeight="SemiBold" Foreground="{Binding BadgeForeground}"/>
+                          </Border>
+                        </Grid>
+                        <TextBlock Text="{Binding FreeText}" FontSize="12.5" FontWeight="SemiBold" Foreground="#DCE8FF" Margin="0,7,0,0"/>
+                        <ProgressBar Theme="{DynamicResource SlimProgress}" Value="{Binding UsedPercent}" Minimum="0" Maximum="100" Height="5" CornerRadius="2.5" Margin="0,7,0,0"/>
+                      </StackPanel>
+                    </RadioButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <!-- Space status -->
+              <Border x:Name="MoveSpaceBox" CornerRadius="12" Padding="12,10" BorderThickness="1" Background="#12233F" BorderBrush="#27406B" Margin="0,2,0,0">
+                <Grid ColumnDefinitions="Auto,*">
+                  <TextBlock x:Name="MoveSpaceIcon" Text="&#x2139;" FontFamily="DejaVu Sans, Noto Sans Symbols, Noto Sans Symbols 2, Segoe UI Symbol, Inter" FontSize="13" Foreground="#9DBBFF" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                  <TextBlock x:Name="MoveSpaceText" Grid.Column="1" FontSize="12" Foreground="#C6D8FF" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </Grid>
+              </Border>
+
+              <!-- Eviction options -->
+              <Border x:Name="EvictionSection" Background="#0C1424" CornerRadius="14" Padding="14" BorderBrush="#1E2C45" BorderThickness="1" Margin="0,14,0,0" IsVisible="False">
+                <StackPanel>
+                  <TextBlock x:Name="EvictionTitle" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                  <TextBlock x:Name="EvictionCaption" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                  <ItemsControl x:Name="EvictionList" Margin="0,10,0,0">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border Background="#111D33" CornerRadius="10" Padding="10,9" Margin="0,0,0,7">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <CheckBox Theme="{DynamicResource RoundCheck}" IsChecked="{Binding IsChecked, Mode=TwoWay}" IsEnabled="{Binding CanCheck}" VerticalAlignment="Center">
+                              <StackPanel>
+                                <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock Text="{Binding PathText}" FontSize="10" Foreground="#7F90AD" FontFamily="DejaVu Sans Mono, Liberation Mono, Cascadia Mono, Consolas, monospace" TextTrimming="CharacterEllipsis" MaxWidth="440" ToolTip.Tip="{Binding PathText}" Margin="0,1,0,0"/>
+                              </StackPanel>
+                            </CheckBox>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                              <TextBlock Text="{Binding SizeText}" FontSize="12" Foreground="#C7D5EF" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                              <TextBlock Text="&#x2192;" FontFamily="DejaVu Sans, Noto Sans Symbols, Noto Sans Symbols 2, Segoe UI Symbol, Inter" FontSize="13" Foreground="#8FA2C4" VerticalAlignment="Center" Margin="0,0,8,0" IsVisible="{Binding CheckboxVisible}"/>
+                              <ComboBox Theme="{DynamicResource DarkComboBox}" Width="292" ItemsSource="{Binding Destinations}" SelectedItem="{Binding SelectedDestination, Mode=TwoWay}" IsVisible="{Binding CheckboxVisible}"/>
+                              <TextBlock Text="{Binding PlanText}" FontSize="11" Foreground="{Binding PlanForeground}" VerticalAlignment="Center" IsVisible="{Binding NotCheckableVisible}"/>
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+
+              <!-- Symlink option -->
+              <Grid Margin="4,14,0,0" ColumnDefinitions="Auto,*">
+                <CheckBox x:Name="MoveJunctionToggle" Theme="{DynamicResource ToggleSwitch}" IsChecked="True" IsCheckedChanged="MoveJunctionToggle_Changed" VerticalAlignment="Top" Margin="0,2,12,0"/>
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="{ui:Loc Lx_Move_KeepLink}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                  <TextBlock x:Name="MoveJunctionNote" FontSize="11" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                </StackPanel>
+              </Grid>
+
+              <!-- Plan -->
+              <Border Background="#0F1D33" CornerRadius="14" Padding="14" BorderBrush="#2A4573" BorderThickness="1" Margin="0,14,0,6">
+                <StackPanel>
+                  <TextBlock Text="{ui:Loc Move_PlanTitle}" FontSize="12.5" FontWeight="SemiBold" Foreground="#BFD3FF"/>
+                  <ItemsControl x:Name="PlanList" Margin="0,8,0,0">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding}" FontSize="12" Foreground="#DCE8FF" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock x:Name="PlanEstimateText" FontSize="11.5" Foreground="#8FB2FF" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+
+          <Grid Grid.Row="2" Margin="24,12,24,20" ColumnDefinitions="*,Auto">
+            <TextBlock x:Name="MoveHintText" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,18,0" TextWrapping="Wrap"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+              <Button x:Name="MoveCloseButton" Theme="{DynamicResource SecondaryButton}" Content="{ui:Loc Common_Close}" Click="MoveCloseButton_Click" Margin="0,0,10,0" Height="44" Padding="20,0"/>
+              <Button x:Name="StartMoveButton" Theme="{DynamicResource PrimaryButton}" Content="{ui:Loc Move_Start}" Click="StartMoveButton_Click" Height="44" Padding="24,0"/>
+            </StackPanel>
+          </Grid>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ============================ PROGRESS OVERLAY ============================ -->
+    <Grid x:Name="ProgressOverlay" IsVisible="False" Background="#D9070B13">
+      <Border Width="800" Margin="16" VerticalAlignment="Center" HorizontalAlignment="Center" Background="#111A2B" BorderBrush="#31415F" BorderThickness="1" CornerRadius="22" Padding="28,24">
+        <StackPanel>
+          <Grid ColumnDefinitions="*,Auto">
+            <Border Background="#1B2C4E" CornerRadius="7" Padding="9,4" HorizontalAlignment="Left">
+              <TextBlock x:Name="ProgressKicker" Text="{ui:Loc Progress_KickerSample}" FontSize="10.5" FontWeight="Bold" Foreground="#9DBBFF"/>
+            </Border>
+            <TextBlock x:Name="ProgressStepText" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource MutedBrush}"/>
+          </Grid>
+          <TextBlock x:Name="ProgressTitle" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" Margin="0,12,0,0" TextTrimming="CharacterEllipsis"/>
+          <TextBlock x:Name="ProgressPaths" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+          <Grid Margin="0,16,0,0" ColumnDefinitions="Auto,*">
+            <TextBlock x:Name="ProgressPercent" Text="0%" FontSize="44" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
+            <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+              <TextBlock x:Name="ProgressPhaseText" Text="{ui:Loc Progress_Checking}" FontSize="13.5" FontWeight="SemiBold" Foreground="#A9C4FF" HorizontalAlignment="Right"/>
+              <TextBlock x:Name="ProgressSubPhaseText" Text="{ui:Loc Progress_CheckingDetail}" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Right" Margin="0,2,0,0"/>
+            </StackPanel>
+          </Grid>
+          <ProgressBar x:Name="MainProgressBar" Theme="{DynamicResource SlimProgress}" Minimum="0" Maximum="100" Value="0" Height="12" CornerRadius="6" Margin="0,10,0,0"/>
+          <Grid ColumnDefinitions="*,*,*" Margin="0,16,0,0">
+            <Border Grid.Column="0" Background="#0C1424" CornerRadius="12" Padding="14,11" Margin="0,0,8,0">
+              <StackPanel>
+                <TextBlock Text="{ui:Loc Progress_LabelCopied}" FontSize="9.5" FontWeight="SemiBold" Foreground="#6F7F9B"/>
+                <TextBlock x:Name="ProgressCopiedText" Text="0 B / 0 B" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="0,5,0,0"/>
+                <TextBlock x:Name="ProgressFilesText" Text="{ui:Loc Progress_FilesSample}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0"/>
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Background="#0C1424" CornerRadius="12" Padding="14,11" Margin="4,0,4,0">
+              <StackPanel>
+                <TextBlock Text="{ui:Loc Progress_LabelSpeed}" FontSize="9.5" FontWeight="SemiBold" Foreground="#6F7F9B"/>
+                <TextBlock x:Name="ProgressSpeedText" Text="&#x2014;" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="0,5,0,0"/>
+                <TextBlock Text="{ui:Loc Progress_SpeedNote}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0"/>
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Background="#0C1424" CornerRadius="12" Padding="14,11" Margin="8,0,0,0">
+              <StackPanel>
+                <TextBlock Text="{ui:Loc Progress_LabelEta}" FontSize="9.5" FontWeight="SemiBold" Foreground="#6F7F9B"/>
+                <TextBlock x:Name="ProgressEtaText" Text="&#x2014;" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="0,5,0,0"/>
+                <TextBlock Text="{ui:Loc Progress_EtaNote}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0"/>
+              </StackPanel>
+            </Border>
+          </Grid>
+          <Border Background="#0C1424" CornerRadius="12" Padding="13,11" Margin="0,12,0,0">
+            <Grid ColumnDefinitions="Auto,*">
+              <TextBlock Text="&#x2139;" FontFamily="DejaVu Sans, Noto Sans Symbols, Noto Sans Symbols 2, Segoe UI Symbol, Inter" FontSize="13" Foreground="#8FB2FF" VerticalAlignment="Center" Margin="0,0,10,0"/>
+              <TextBlock x:Name="ProgressMessageText" Grid.Column="1" Text="{ui:Loc Progress_CheckingMessage}" FontSize="12" Foreground="#D7E4FA" TextWrapping="Wrap"/>
+            </Grid>
+          </Border>
+          <Grid Margin="0,16,0,0" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{ui:Loc Progress_Note}" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" MaxWidth="520" TextWrapping="Wrap" HorizontalAlignment="Left"/>
+            <Button x:Name="CancelButton" Grid.Column="1" Theme="{DynamicResource CancelButton}" Content="{ui:Loc Progress_Cancel}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="CancelButton_Click"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ============================ RESULT OVERLAY ============================ -->
+    <Grid x:Name="ResultOverlay" IsVisible="False" Background="#E6070B13">
+      <Border Width="680" Margin="16" VerticalAlignment="Center" HorizontalAlignment="Center" Background="#111A2B" BorderBrush="#31415F" BorderThickness="1" CornerRadius="22" Padding="28,26">
+        <StackPanel>
+          <Border x:Name="ResultIconBorder" Width="64" Height="64" CornerRadius="32" Background="#11291F" BorderBrush="#225340" BorderThickness="1" HorizontalAlignment="Left">
+            <TextBlock x:Name="ResultIconText" Text="&#x2713;" FontFamily="DejaVu Sans, Noto Sans Symbols, Noto Sans Symbols 2, Segoe UI Symbol, Inter" FontSize="24" Foreground="#5CE6AE" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock x:Name="ResultTitle" FontSize="25" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" Margin="0,16,0,0"/>
+          <TextBlock x:Name="ResultSubtitle" FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+          <Border x:Name="ResultDetailsPanel" Background="#0C1424" CornerRadius="14" Padding="16,14" Margin="0,18,0,0">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="92,*">
+              <TextBlock Grid.Row="0" Grid.Column="0" Text="{ui:Loc Result_From}" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,8"/>
+              <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ResultFromText" FontSize="11.5" FontFamily="DejaVu Sans Mono, Liberation Mono, Cascadia Mono, Consolas, monospace" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,1,0,8"/>
+              <TextBlock Grid.Row="1" Grid.Column="0" Text="{ui:Loc Result_To}" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,8"/>
+              <TextBlock Grid.Row="1" Grid.Column="1" x:Name="ResultToText" FontSize="11.5" FontFamily="DejaVu Sans Mono, Liberation Mono, Cascadia Mono, Consolas, monospace" Foreground="#BFD3FF" TextWrapping="Wrap" Margin="0,1,0,8"/>
+              <TextBlock Grid.Row="2" Grid.Column="0" Text="{ui:Loc Result_Size}" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,8"/>
+              <TextBlock Grid.Row="2" Grid.Column="1" x:Name="ResultSizeText" FontSize="12" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,8"/>
+              <TextBlock Grid.Row="3" Grid.Column="0" Text="{ui:Loc Result_Time}" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,8"/>
+              <TextBlock Grid.Row="3" Grid.Column="1" x:Name="ResultTimeText" FontSize="12" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,8"/>
+              <TextBlock Grid.Row="4" Grid.Column="0" Text="{ui:Loc Result_Link}" FontSize="12" Foreground="{DynamicResource MutedBrush}"/>
+              <TextBlock Grid.Row="4" Grid.Column="1" x:Name="ResultJunctionText" FontSize="12" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+            </Grid>
+          </Border>
+          <Border x:Name="ResultNoteBox" Background="#2A1B26" CornerRadius="12" Padding="12,10" Margin="0,12,0,0" IsVisible="False">
+            <TextBlock x:Name="ResultNoteText" FontSize="11.5" Foreground="#FFD9B0" TextWrapping="Wrap"/>
+          </Border>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button x:Name="ResultSecondaryButton" Theme="{DynamicResource SecondaryButton}" Content="{ui:Loc Common_Back}" Height="44" Padding="20,0" Margin="0,0,10,0" Click="ResultSecondaryButton_Click"/>
+            <Button x:Name="ResultPrimaryButton" Theme="{DynamicResource PrimaryButton}" Content="{ui:Loc Result_OpenDestination}" Height="44" Padding="22,0" Click="ResultPrimaryButton_Click"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ============================ PATH DIALOG OVERLAY ============================ -->
+    <Grid x:Name="PathOverlay" IsVisible="False" Background="#D9070B13">
+      <Border Width="660" Margin="16" VerticalAlignment="Center" HorizontalAlignment="Center" Background="#111A2B" BorderBrush="#31415F" BorderThickness="1" CornerRadius="20" Padding="26,22">
+        <StackPanel>
+          <TextBlock Text="{ui:Loc Card_FindFolder}" FontSize="10.5" FontWeight="Bold" Foreground="#8FB2FF"/>
+          <TextBlock x:Name="PathDialogTitle" FontSize="21" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" Margin="0,4,0,0"/>
+          <TextBlock x:Name="PathDialogHelp" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+          <TextBox x:Name="PathDialogInput" Theme="{DynamicResource InputBox}" FontFamily="DejaVu Sans Mono, Liberation Mono, Cascadia Mono, Consolas, monospace" Margin="0,14,0,0"/>
+          <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+            <TextBlock Text="{ui:Loc Card_FindFolderTip}" FontSize="11" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            <Button x:Name="PathDialogBrowseButton" Grid.Column="1" Theme="{DynamicResource SmallSecondaryButton}" Content="{ui:Loc Lx_PathDialog_Browse}" Click="PathDialogBrowse_Click"/>
+          </Grid>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button x:Name="PathDialogCancelButton" Theme="{DynamicResource SecondaryButton}" Content="{ui:Loc Common_Close}" Height="42" Padding="20,0" Margin="0,0,10,0" Click="PathDialogCancel_Click"/>
+            <Button x:Name="PathDialogUseButton" Theme="{DynamicResource PrimaryButton}" Content="{ui:Loc Lx_PathDialog_Use}" Height="42" Padding="22,0" Click="PathDialogUse_Click"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ============================ COMMAND DIALOG OVERLAY ============================ -->
+    <Grid x:Name="CommandOverlay" IsVisible="False" Background="#D9070B13">
+      <Border Width="700" Margin="16" VerticalAlignment="Center" HorizontalAlignment="Center" Background="#111A2B" BorderBrush="#31415F" BorderThickness="1" CornerRadius="20" Padding="26,22">
+        <StackPanel>
+          <TextBlock Text="{ui:Loc Lx_Command_Kicker}" FontSize="10.5" FontWeight="Bold" Foreground="#8FB2FF"/>
+          <TextBlock x:Name="CommandDialogTitle" FontSize="21" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" Margin="0,4,0,0"/>
+          <TextBlock Text="{ui:Loc Lx_Command_Help}" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+          <TextBox x:Name="CommandDialogInput" Theme="{DynamicResource InputBox}" FontFamily="DejaVu Sans Mono, Liberation Mono, Cascadia Mono, Consolas, monospace" Watermark="{ui:Loc Lx_Command_Placeholder}" Margin="0,14,0,0"/>
+          <TextBlock x:Name="CommandAutoText" FontSize="11.5" Foreground="#8FB2FF" TextWrapping="Wrap" Margin="0,9,0,0"/>
+          <Grid ColumnDefinitions="Auto,*" Margin="0,20,0,0">
+            <Button x:Name="CommandClearButton" Grid.Column="0" Theme="{DynamicResource SmallSecondaryButton}" Content="{ui:Loc Lx_Command_Clear}" Click="CommandClear_Click" HorizontalAlignment="Left"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+              <Button x:Name="CommandCloseButton" Theme="{DynamicResource SecondaryButton}" Content="{ui:Loc Common_Close}" Height="42" Padding="20,0" Margin="0,0,10,0" Click="CommandClose_Click"/>
+              <Button x:Name="CommandSaveButton" Theme="{DynamicResource PrimaryButton}" Content="{ui:Loc Lx_Command_Save}" Height="42" Padding="24,0" Click="CommandSave_Click"/>
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ============================ MESSAGE OVERLAY (replaces MessageBox) ============================ -->
+    <Grid x:Name="MessageOverlay" IsVisible="False" Background="#D9070B13">
+      <Border Width="580" Margin="16" VerticalAlignment="Center" HorizontalAlignment="Center" Background="#111A2B" BorderBrush="#31415F" BorderThickness="1" CornerRadius="20" Padding="26,22">
+        <StackPanel>
+          <TextBlock Text="Anime Games Launcher" FontSize="10.5" FontWeight="Bold" Foreground="#8FB2FF"/>
+          <TextBlock x:Name="MessageText" FontSize="14" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+            <Button x:Name="MessageNoButton" Theme="{DynamicResource SecondaryButton}" Content="{ui:Loc Common_No}" Height="42" Padding="22,0" Margin="0,0,10,0" Click="MessageNo_Click"/>
+            <Button x:Name="MessageOkButton" Theme="{DynamicResource PrimaryButton}" Content="{ui:Loc Common_OK}" Height="42" Padding="26,0" Click="MessageOk_Click"/>
+            <Button x:Name="MessageYesButton" Theme="{DynamicResource PrimaryButton}" Content="{ui:Loc Common_Yes}" Height="42" Padding="26,0" Click="MessageYes_Click"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

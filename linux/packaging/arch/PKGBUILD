@@ -1,0 +1,37 @@
+# Maintainer: adliunknown00-design <https://github.com/adliunknown00-design>
+#
+# AUR-style binary package for Arch Linux / CachyOS (and other Arch-based distros).
+#
+#   cd linux/packaging/arch
+#   makepkg -si
+#
+# The package installs the self-contained release archive into /opt and adds
+# /usr/bin/anime-games-launcher, a .desktop entry and the icon.
+# Update sha256sums after every new release (linux/build-release.sh prints it).
+
+pkgname=anime-games-launcher-bin
+pkgver=1.3.0
+pkgrel=1
+pkgdesc="Manage, launch and safely move 8 anime games between drives (Avalonia / .NET 8)"
+arch=('x86_64')
+url="https://github.com/adliunknown00-design/AnimeGamesLauncher"
+license=('MIT')
+depends=('glibc' 'icu' 'fontconfig' 'freetype2' 'harfbuzz' 'libx11' 'libxext' 'libxrandr' 'libxi' 'libxcursor' 'libxrender' 'libsm' 'libice' 'libglvnd')
+provides=('anime-games-launcher')
+conflicts=('anime-games-launcher')
+options=('!strip' '!debug')
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/adliunknown00-design/AnimeGamesLauncher/releases/download/v${pkgver}/AnimeGamesLauncher-Linux-${pkgver}-x86_64.tar.gz")
+noextract=()
+sha256sums=('98612d11981ff03e99f930b17a97f9c2014551c12b1bac2b4a9002425fb831d3')
+
+package() {
+  local dir="${srcdir}/anime-games-launcher-${pkgver}"
+
+  install -Dm755 "${dir}/anime-games-launcher" "${pkgdir}/opt/anime-games-launcher/anime-games-launcher"
+  install -Dm644 "${dir}/anime-games-launcher.png" "${pkgdir}/usr/share/icons/hicolor/256x256/apps/anime-games-launcher.png"
+  install -Dm644 "${dir}/anime-games-launcher.desktop" "${pkgdir}/usr/share/applications/anime-games-launcher.desktop"
+  install -Dm644 "${dir}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+
+  install -d "${pkgdir}/usr/bin"
+  ln -s /opt/anime-games-launcher/anime-games-launcher "${pkgdir}/usr/bin/anime-games-launcher"
+}

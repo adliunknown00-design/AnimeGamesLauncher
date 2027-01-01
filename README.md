@@ -15,6 +15,7 @@ Pelancar desktop Windows untuk mengurus, melancarkan dan memindahkan **8 game an
 - [Game yang disokong](#game-yang-disokong)
 - [Ciri-ciri](#ciri-ciri)
 - [Pemasangan (installer)](#pemasangan-installer)
+- [Versi Linux (CachyOS, Bazzite dan distro lain)](#versi-linux-cachyos-bazzite-dan-distro-lain)
 - [Cara guna](#cara-guna)
 - [Aliran "buat ruang" (contoh Silver Palace)](#aliran-buat-ruang-contoh-silver-palace)
 - [Prinsip keselamatan](#prinsip-keselamatan)
@@ -75,6 +76,21 @@ Cara paling mudah untuk memasang di PC: jalankan **`AnimeGamesLauncher-Setup-1.2
 - Pemasang enggan meneruskan jika `AnimeGamesLauncher.exe` sedang berjalan – tutup aplikasi dahulu, kemudian jalankan pemasang sekali lagi (pemasang juga boleh memuat naik taraf pemasangan sedia ada).
 - **Nyahpasang** (melalui Menu Mula, Aplikasi & ciri, atau `Uninstall.exe /S` untuk senyap) memadam fail program dan pintasan sahaja. Tetapan anda di `%APPDATA%\AnimeGamesLauncher\settings.ini` **dikekalkan** supaya game yang dipindah kekal diingati jika dipasang semula; padam folder itu secara manual jika mahu reset.
 - Pemasang dibina dengan **NSIS 3** daripada `installer\AnimeGamesLauncher.nsi` melalui `.\build.ps1 -Installer`.
+
+## Versi Linux (CachyOS, Bazzite dan distro lain)
+
+Terdapat juga versi **Linux** yang setara (Avalonia 11 / .NET 8, folder `linux\`): antara muka, pilihan bahasa, suis **Buka melalui launcher**, kad game, dialog **Pindah**, aliran **buat ruang**, skrin kemajuan dan keputusan adalah sama. Perbezaan utama:
+
+- **Self-contained**: tiada .NET perlu dipasang; satu fail binari x86_64 dalam arkib rilis `AnimeGamesLauncher-Linux-1.3.0-x86_64.tar.gz`.
+- **Pemasangan pengguna** (lalai, tiada root - sesuai untuk **Bazzite** yang sistem failnya read-only): ekstrak arkib dan jalankan `./install.sh`. Fail pergi ke `~/.local/opt/anime-games-launcher`, `~/.local/bin`, `~/.local/share/applications` dan `~/.local/share/icons`. Naik taraf: jalankan `install.sh` semula. Nyahpasang: `./install.sh --uninstall`.
+- **Arch / CachyOS**: `cd linux/packaging/arch && makepkg -si` (pakej `anime-games-launcher-bin` daripada `linux/packaging/arch/PKGBUILD`).
+- **Pindah game**: salin -> sahkan -> padam/tukar kepada **symlink** (menggantikan junction NTFS). Drive ialah titik mount Linux sebenar; destinasi lalai `~/Games` (drive rumah) atau `<mount>/AnimeGamesLauncher`.
+- **Lancar game**: **Steam** (`steam steam://rungameid/<appid>`, termasuk Steam Flatpak) atau **Wine** (`wine`/`wine64`, dengan `WINEPREFIX` automatik) untuk launcher/game `.exe`, atau **arahan tersuai** melalui butang **Arahan...**. Butang utama mod launcher menggunakan launcher rasmi (contoh HoYoPlay) melalui Wine; **Main terus** menggunakan exe game.
+- **Tetapan**: `${XDG_CONFIG_HOME:-~/.config}/AnimeGamesLauncher/settings.ini` (kunci sama seperti Windows: `custom.<id>`, `language`, `launch_mode`, `junction`, serta `launch.<id>` untuk arahan tersuai).
+
+Dokumen penuh, senarai keperluan, ujian dan had versi Linux ada di **[linux/README.md](linux/README.md)**.
+
+> **Notis kejujuran:** versi Linux telah dibina (0 amaran) dan 72 ujian terasnya lulus, serta UI-nya telah disemak dalam mod pratonton (data contoh, pindahan disimulasikan) di Windows. Pembangun **belum sempat menjalankannya pada Linux sebenar** (tiada VM/WSL/Docker di mesin pembangunan); sila uji di VM CachyOS/Bazzite dan laporkan sebarang isu.
 
 ## Cara guna
 
@@ -208,6 +224,7 @@ AnimeGamesLauncher\
 │  │  └─ Models.cs                DriveEntry, GameMoveOptions, MoveResult, MoveProgress…
 │  └─ UI\                         View model: GameCardItem, DriveSummaryItem, TargetDriveItem, EvictionItem, UiUtil
 │                                 serta LocExtension.cs ({ui:Loc Key} untuk pengikatan XAML)
+├─ linux\                         Versi Linux (Avalonia 11 / .NET 8): src\, tests\, packaging\, install.sh, build-release.sh, README.md
 ├─ tests\CoreTests.cs             Ujian teras
 └─ tools\                         Skrip ikon, tangkapan skrin dan ujian UI
 ```

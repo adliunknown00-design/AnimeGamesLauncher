@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>AnimeGamesLauncher.Linux</AssemblyName>
+    <RootNamespace>AnimeGamesLauncher.Linux</RootNamespace>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <Version>1.3.0</Version>
+    <AssemblyVersion>1.3.0.0</AssemblyVersion>
+    <FileVersion>1.3.0.0</FileVersion>
+    <InformationalVersion>1.3.0</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.24" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AnimeGamesLauncher.Linux.Core\AnimeGamesLauncher.Linux.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Artwork and icons are shared with the Windows app (single source of truth). -->
+  <ItemGroup>
+    <AvaloniaResource Include="..\..\..\src\Assets\AppIcon.png" Link="Assets\AppIcon.png" />
+    <AvaloniaResource Include="..\..\..\src\Assets\Launcher.ico" Link="Assets\Launcher.ico" />
+    <AvaloniaResource Include="..\..\..\src\Assets\bg-zzz.jpg" Link="Assets\bg-zzz.jpg" />
+    <AvaloniaResource Include="..\..\..\src\Assets\bg-starrail.jpg" Link="Assets\bg-starrail.jpg" />
+    <AvaloniaResource Include="..\..\..\src\Assets\games\*.jpg" Link="Assets\games\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

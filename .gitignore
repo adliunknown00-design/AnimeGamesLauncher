@@ -8,6 +8,11 @@
 /tests/CoreTests.pdb
 /tests/obj/
 
+# Linux edition: build output (bin/obj) and release archive
+/linux/**/bin/
+/linux/**/obj/
+/dist-linux/
+
 # Test artefacts
 /tools/ui/
 /tools/shot*.png

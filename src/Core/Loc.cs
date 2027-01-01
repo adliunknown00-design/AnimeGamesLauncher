@@ -48,7 +48,10 @@ namespace AnimeGamesLauncher.Core
             string next = Normalize(language);
             if (next == Single._language) return;
             Single._language = next;
+            // WPF listens for "Item[]", Avalonia's INotifyPropertyChanged accessor listens for the
+            // indexer's CLR name "Item". Raising both keeps every binding in both apps live.
             try { Single.PropertyChanged(Single, new PropertyChangedEventArgs("Item[]")); } catch { }
+            try { Single.PropertyChanged(Single, new PropertyChangedEventArgs("Item")); } catch { }
             EventHandler handler = LanguageChanged;
             if (handler != null) handler(null, EventArgs.Empty);
         }
@@ -83,6 +86,9 @@ namespace AnimeGamesLauncher.Core
             Add("Common_Back", "Kembali", "Back");
             Add("Common_Or", " atau ", " or ");
             Add("Common_And", " dan ", " and ");
+            Add("Common_Yes", "Ya", "Yes");
+            Add("Common_No", "Tidak", "No");
+            Add("Common_OK", "OK", "OK");
 
             // ---------- Header / library / footer ----------
             Add("Header_Subtitle",
@@ -368,6 +374,92 @@ namespace AnimeGamesLauncher.Core
             // ---------- Extra UI messages ----------
             Add("Result_NoEngineResult", "Tiada keputusan daripada enjin pemindahan.", "No result from the move engine.");
             Add("Result_NoFailureMessage", "Pemindahan tidak berjaya.", "The move failed.");
+
+            // ---------- Linux edition (symlinks, Wine/Steam, mount points) ----------
+            Add("Lx_Header_LauncherModeTip",
+                "Hidup: butang utama guna arahan lancar (arahan tersuai, Steam, atau Wine). Mati: butang utama lancar exe game terus.",
+                "On: the main button uses the launch command (custom command, Steam or Wine). Off: the main button runs the game executable directly.");
+            Add("Lx_Footer_NotePrefix",
+                "Lokasi game dikesan automatik merentas drive setempat, Steam, Heroic/Lutris, prefix Wine dan mount Windows. Pilihan ",
+                "Game locations are detected automatically across local drives, Steam, Heroic/Lutris, Wine prefixes and Windows mounts. The ");
+            Add("Lx_Footer_NoteJunction", "Kekalkan lokasi asal (symlink)", "Keep original location (symlink)");
+            Add("Lx_Footer_NoteSuffix",
+                " mengekalkan pautan di lokasi lama dan mengemas kini pautan lama supaya game kekal dijumpai selepas dipindahkan. Tutup game sebelum memindahkannya.",
+                " option keeps a link at the old location and updates old links so the game stays found after moving. Close the game before moving it.");
+            Add("Lx_Card_LinkText", "Pautan symlink: {0}", "Symlink: {0}");
+            Add("Lx_Card_LinkTip", "Lokasi lama yang masih menunjuk ke folder ini:\n{0}", "Old location that still points to this folder:\n{0}");
+            Add("Lx_Card_LinkBadge", "Pautan symlink", "Symlink");
+            Add("Lx_Card_Command", "Arahan…", "Command…");
+            Add("Lx_Card_CommandTip", "Tetapkan arahan lancar untuk {0} (contoh: Steam, Heroic, Lutris atau Wine)", "Set the launch command for {0} (for example Steam, Heroic, Lutris or Wine)");
+            Add("Lx_Card_CommandSetTip", "Arahan lancar tersuai: {0}", "Custom launch command: {0}");
+            Add("Lx_Drive_System", "Sistem", "System");
+            Add("Lx_Drive_DetailFormat", "{0}  ·  {1}", "{0}  ·  {1}");
+            Add("Lx_Drive_ModelFormat", "{0}  ·  {1}", "{0}  ·  {1}");
+            Add("Lx_Move_Subtitle",
+                "Pilih drive atau lokasi tujuan. Game disalin dan disahkan sepenuhnya di lokasi baharu sebelum folder asal ditukar. Jika drive tujuan sudah mempunyai game lain, anda boleh memindahkannya keluar dahulu untuk mengosongkan ruang.",
+                "Choose a destination drive or location. The game is copied and fully verified at the new location before the original folder is changed. If the destination drive already has other games, you can move them out first to free up space.");
+            Add("Lx_Move_ExistingLinks", "Pautan sedia ada: {0}", "Existing links: {0}");
+            Add("Lx_Move_LinkNetwork", "Lokasi tujuan rangkaian tidak disokong untuk pemindahan game. Pilih drive setempat.",
+                "Network destinations are not supported for moving games. Choose a local drive.");
+            Add("Lx_Move_LinkLocal",
+                "Sangat disyorkan. Pautan simbolik (symlink) dikekalkan di lokasi asal supaya Steam, Heroic, Lutris, prefix Wine dan shortcut sedia ada terus menjumpai game tanpa tetapan semula.",
+                "Highly recommended. A symbolic link (symlink) is kept at the original location so Steam, Heroic, Lutris, Wine prefixes and existing shortcuts keep finding the game without reconfiguring.");
+            Add("Lx_Move_KeepLink", "Kekalkan lokasi asal (symlink)", "Keep original location (symlink)");
+            Add("Lx_Move_PlanLinkKept", "  ·  symlink dikekalkan di lokasi lama", "  ·  symlink kept at the old location");
+            Add("Lx_Move_PlanNoLink", "  ·  tanpa symlink (lokasi lama dipadam)", "  ·  no symlink (old location deleted)");
+            Add("Lx_Move_HintNoLinkSuffix", " Tanpa symlink, Steam/Heroic/Lutris atau prefix Wine mungkin perlu ditetapkan semula kepada lokasi baharu.",
+                " Without a symlink, Steam/Heroic/Lutris or the Wine prefix may need to be pointed at the new location.");
+            Add("Lx_Move_GameInsideLink", "Game ini berada di dalam pautan lain: {0}", "This game is inside another link: {0}");
+            Add("Lx_Progress_PathLink", "   ·   Symlink akan dibuat", "   ·   Symlink will be created");
+            Add("Lx_Progress_PathNoLink", "   ·   Tanpa symlink", "   ·   No symlink");
+            Add("Lx_Result_LinkCreated", "Symlink dibuat di {0} — launcher dan shortcut lama masih berfungsi", "Symlink created at {0} — old launchers and shortcuts keep working");
+            Add("Lx_Result_NoLink", "Tiada symlink — lokasi lama telah dipadam", "No symlink — the old location was deleted");
+            Add("Lx_Result_StepLink", "  (symlink di {0})", "  (symlink at {0})");
+            Add("Lx_Result_StepNoLink", "  (tanpa symlink)", "  (no symlink)");
+            Add("Lx_Engine_CopyFailed", "Penyalinan fail gagal: {0} Folder asal tidak diubah.", "Copying files failed: {0} The original folder was not changed.");
+            Add("Lx_Engine_LinkFailedRestored", "Gagal membuat pautan simbolik: {0} Folder asal dikembalikan dan salinan di tujuan dibuang.",
+                "Failed to create the symbolic link: {0} The original folder was restored and the copy at the destination was removed.");
+            Add("Lx_Engine_LinkFailedKept", "Gagal membuat pautan simbolik: {0} Folder asal masih di {1} dan salinan lengkap ada di {2}.",
+                "Failed to create the symbolic link: {0} The original folder is still at {1} and the complete copy is at {2}.");
+            Add("Lx_Engine_SuccessLink", "Folder berjaya dipindahkan dan symlink dibuat di lokasi asal.", "The folder was moved successfully and a symlink was created at the original location.");
+            Add("Lx_Engine_CreatingLinkMessage", "Membuat symlink di lokasi asal...", "Creating a symlink at the original location...");
+            Add("Lx_Engine_NetworkTarget", "Lokasi tujuan rangkaian tidak disokong. Pilih drive setempat.", "Network destinations are not supported. Choose a local drive.");
+            Add("Lx_Engine_DestIsRoot", "Lokasi tujuan mestilah folder khusus di dalam drive, bukan keseluruhan drive.", "The destination must be a specific folder on a drive, not the whole drive.");
+            Add("Lx_Engine_SourceIsLink", "Folder yang dipilih ialah pautan simbolik (symlink). Pilih folder game yang sebenar.", "The selected folder is a symbolic link. Choose the real game folder.");
+            Add("Lx_Engine_LinkNotEmpty", "Pautan {0} bukan pautan simbolik yang sah; tidak diusik.", "The link {0} is not a valid symbolic link; it was left untouched.");
+            Add("Lx_Command_Kicker", "ARAHAN LANCAR", "LAUNCH COMMAND");
+            Add("Lx_Command_Title", "Arahan lancar untuk {0}", "Launch command for {0}");
+            Add("Lx_Command_Help",
+                "Arahan ini dijalankan melalui /bin/sh -c apabila anda menekan butang utama. Placeholder: %folder% (folder game), %exe% (exe game), %launcher% (exe launcher). Biarkan kosong untuk guna kesan automatik (Steam → Wine → launcher).",
+                "This command is run through /bin/sh -c when you press the main button. Placeholders: %folder% (game folder), %exe% (game executable), %launcher% (launcher executable). Leave empty to use automatic detection (Steam → Wine → launcher).");
+            Add("Lx_Command_Placeholder", "cth: heroic://launch/abc123   atau   steam steam://rungameid/12345", "e.g. heroic://launch/abc123   or   steam steam://rungameid/12345");
+            Add("Lx_Command_AutoLabel", "Kesan automatik semasa: {0}", "Current automatic detection: {0}");
+            Add("Lx_Command_AutoSteam", "Steam (appid {0})", "Steam (appid {0})");
+            Add("Lx_Command_AutoLauncherWine", "Wine + launcher: {0}", "Wine + launcher: {0}");
+            Add("Lx_Command_AutoWine", "Wine + exe: {0}", "Wine + exe: {0}");
+            Add("Lx_Command_AutoSteamDirect", "Steam Proton (appid {0})", "Steam Proton (appid {0})");
+            Add("Lx_Command_AutoNone", "Tiada kaedah automatik dijumpai — tetapkan arahan tersuai", "No automatic method found — set a custom command");
+            Add("Lx_Command_Clear", "Kosongkan", "Clear");
+            Add("Lx_Command_Save", "Simpan", "Save");
+            Add("Lx_Msg_NoLaunchMethod",
+                "Cara melancarkan {0} tidak dijumpai.\n\n{1}\n\nPasang Steam atau Wine/Proton, atau tetapkan arahan lancar melalui pautan \"Arahan…\" pada kad game.",
+                "No way to launch {0} was found.\n\n{1}\n\nInstall Steam or Wine/Proton, or set a launch command through the \"Command…\" link on the game card.");
+            Add("Lx_Reason_NoSteam", "Steam tidak dijumpai (arahan 'steam' tiada dalam PATH).", "Steam was not found (the 'steam' command is not in PATH).");
+            Add("Lx_Reason_NoWine", "Wine/Proton tidak dijumpai (arahan 'wine' tiada dalam PATH).", "Wine/Proton not found (the 'wine' command is not in PATH).");
+            Add("Lx_Reason_NoExe", "Exe game tidak dijumpai dalam folder pemasangan.", "The game executable was not found in the install folder.");
+            Add("Lx_Reason_NoLauncher", "Exe launcher tidak dijumpai.", "The launcher executable was not found.");
+            Add("Lx_PathDialog_Title", "Laluan folder untuk {0}", "Folder path for {0}");
+            Add("Lx_PathDialog_Help", "Taip atau tampal laluan penuh folder game (mengandungi {1}).", "Type or paste the full path of the game folder (containing {1}).");
+            Add("Lx_PathDialog_Use", "Guna laluan ini", "Use this path");
+            Add("Lx_PathDialog_Browse", "Pilih folder…", "Browse…");
+            Add("Lx_Launch_NoFolder", "Folder game tidak dijumpai: {0}", "The game folder was not found: {0}");
+            Add("Lx_Launch_StillRunning", "Game ini masih berjalan.", "This game is still running.");
+            Add("Lx_Library_Hint", "Klik Pindah untuk pindah game ke drive lain atau buat ruang dahulu", "Click Move to move a game to another drive or make room first");
+            Add("Lx_Move_TargetSubtitle", "Game disalin dahulu dan disahkan sepadan, kemudian lokasi asal ditukar menjadi symlink.", "The game is copied and verified first, then the old location becomes a symlink.");
+            Add("Lx_Card_NotFound", "Tidak dijumpai", "Not found");
+            Add("Lx_Preview_Badge", "PRATONTON \u00b7 data contoh", "PREVIEW \u00b7 sample data");
+            Add("Lx_Preview_Command", "Mod pratonton (Windows): arahan tidak dijalankan.\n\n{0}", "Preview mode (Windows): the command was not run.\n\n{0}");
+        Add("Lx_Preview_MoveMessage", "Mod pratonton: pemindahan disimulasikan, tiada fail sebenar dipindahkan.", "Preview mode: move simulated, no real files were moved.");
 
             _building = null;
             return t;

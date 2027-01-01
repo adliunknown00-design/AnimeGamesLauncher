@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>AnimeGamesLauncher.Linux.Core</AssemblyName>
+    <RootNamespace>AnimeGamesLauncher.Core</RootNamespace>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Shared string table (same namespace, also used by the Windows WPF app). -->
+    <Compile Include="..\..\..\src\Core\Loc.cs" Link="Shared\Loc.cs" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Anime Games Launcher
+Name[ms]=Anime Games Launcher
+GenericName=Anime Game Library Manager
+GenericName[ms]=Pengurus Pustaka Game Anime
+Comment=Manage, launch and safely move 8 anime games between drives
+Comment[ms]=Urus, lancar dan pindah 8 game anime antara drive dengan selamat
+Exec=/opt/anime-games-launcher/anime-games-launcher
+Icon=anime-games-launcher
+Terminal=false
+Categories=Game;Utility;
+Keywords=anime;game;launcher;genshin;honkai;wuthering;endfield;mover;
+StartupNotify=true
+StartupWMClass=anime-games-launcher
