@@ -9,10 +9,10 @@ Unicode True
 SetCompressor /SOLID lzma
 
 !ifndef APP_VERSION
-  !define APP_VERSION "1.2.1"
+  !define APP_VERSION "1.2.2"
 !endif
 !ifndef APP_VERSION_4
-  !define APP_VERSION_4 "1.2.1.0"
+  !define APP_VERSION_4 "1.2.2.0"
 !endif
 
 !define APP_NAME "Anime Games Launcher"

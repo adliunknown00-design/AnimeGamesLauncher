@@ -42,13 +42,13 @@ namespace AnimeGamesLauncher.UI
             SizeKnown = sizeKnown;
             SizeBytes = sizeKnown ? folderBytes : 0;
             SizeText = sizeKnown ? PathUtil.FormatBytes(folderBytes) : "\u2026";
-            PathText = game.InstallPath + (game.LinkPaths.Count > 0 ? "  (pautan: " + string.Join(", ", game.LinkPaths) + ")" : string.Empty);
+            PathText = game.InstallPath + (game.LinkPaths.Count > 0 ? Loc.Format("Eviction_LinkSuffix", string.Join(", ", game.LinkPaths)) : string.Empty);
 
             Destinations = new List<DestinationOption>();
             if (!sizeKnown)
             {
                 CanCheck = false;
-                PlanText = "Mengira saiz\u2026";
+                PlanText = Loc.Get("Eviction_CountingSize");
                 PlanForeground = PendingBrush;
                 return;
             }
@@ -65,7 +65,7 @@ namespace AnimeGamesLauncher.UI
                 option.DriveRoot = drive.RootPath;
                 option.DriveName = drive.Name;
                 option.FreeBytes = drive.FreeBytes;
-                option.Label = drive.Name + "  \u00b7  " + PathUtil.FormatBytes(drive.FreeBytes) + " kosong" + (recommendedAssigned ? string.Empty : "  (Disyorkan)");
+                option.Label = Loc.Format("Eviction_Option", drive.Name, PathUtil.FormatBytes(drive.FreeBytes)) + (recommendedAssigned ? string.Empty : Loc.Get("Eviction_RecommendedSuffix"));
                 option.IsRecommended = !recommendedAssigned;
                 recommendedAssigned = true;
                 Destinations.Add(option);
@@ -80,7 +80,7 @@ namespace AnimeGamesLauncher.UI
             else
             {
                 CanCheck = false;
-                PlanText = "Tiada drive lain yang cukup ruang";
+                PlanText = Loc.Get("Eviction_NoDrive");
                 PlanForeground = NoDestinationBrush;
             }
         }

@@ -63,6 +63,7 @@ namespace AnimeGamesLauncher
         private bool _updatingJunction;
         private bool _launcherMode = true;
         private bool _updatingLauncherMode;
+        private bool _updatingLanguage;
 
         private CancellationTokenSource _scanCts;
         private bool _checkingRunning;
@@ -141,6 +142,7 @@ namespace AnimeGamesLauncher
             _junctionPreference = LauncherSettings.LoadJunctionPreference();
             _launcherMode = LauncherSettings.LoadLauncherMode();
             ApplyLauncherModeToCards();
+            SyncLanguageSelector();
             _runningTimer = new DispatcherTimer();
             _runningTimer.Interval = TimeSpan.FromSeconds(3);
             _runningTimer.Tick += RunningTimer_Tick;
@@ -294,10 +296,62 @@ namespace AnimeGamesLauncher
                 if (card.SizeKnown) libraryBytes += card.SizeBytes;
                 else allKnown = false;
             }
-            HeaderStatsText.Text = _drives.Count + " drive  \u00b7  " + PathUtil.FormatBytes(free) + " kosong";
-            string library = installed + " daripada " + total + " game dipasang";
+            HeaderStatsText.Text = Loc.Format("Header_StatsDrives", _drives.Count, PathUtil.FormatBytes(free));
+            string library = Loc.Format("Library_StatsInstalled", installed, total);
             if (installed > 0) library += "  \u00b7  " + PathUtil.FormatBytes(libraryBytes) + (allKnown ? string.Empty : "+");
             LibraryStatsText.Text = library;
+        }
+
+        // ==================================================================
+        // Interface language (Bahasa Melayu / English)
+        // ==================================================================
+
+        private void SyncLanguageSelector()
+        {
+            _updatingLanguage = true;
+            try
+            {
+                LanguageComboBox.SelectedIndex = Loc.IsEnglish ? 1 : 0;
+            }
+            finally
+            {
+                _updatingLanguage = false;
+            }
+        }
+
+        private void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_updatingLanguage) return;
+            ComboBoxItem item = LanguageComboBox.SelectedItem as ComboBoxItem;
+            if (item == null) return;
+            string next = Loc.Normalize(item.Tag as string);
+            if (next == Loc.Language) return;
+            Loc.SetLanguage(next);
+            try { LauncherSettings.SaveLanguage(next); }
+            catch { }
+            RefreshLocalizedUi();
+        }
+
+        private void RefreshLocalizedUi()
+        {
+            _drives.Clear();
+            _drives.AddRange(SafeGetDrives());
+            foreach (GameCardItem card in _gameCards) card.RefreshLanguage();
+            UpdateDriveStrip();
+
+            if (MoveOverlay.Visibility == Visibility.Visible && _moveGame != null && !_isMoving)
+            {
+                _dialogDrives = SafeGetDrives();
+                MoveTitleText.Text = Loc.Format("Move_Title", _moveGame.Title);
+                MoveSubtitleText.Text = Loc.Get("Move_Subtitle");
+                if (_moveGame.LinkPaths.Count > 0)
+                {
+                    MoveSourceLink.Text = Loc.Format("Move_ExistingJunctions", string.Join("  \u00b7  ", _moveGame.LinkPaths));
+                }
+                foreach (TargetDriveItem target in _targetItems) target.RefreshLanguage();
+                UpdateJunctionAvailability();
+                RebuildEvictions(true);
+            }
         }
 
         // ==================================================================
@@ -451,7 +505,7 @@ namespace AnimeGamesLauncher
             if (string.IsNullOrEmpty(launcher) || !File.Exists(launcher))
             {
                 MessageBox.Show(this,
-                    "Launcher untuk " + card.Title + " tidak dijumpai di lokasi lazim.\n\nPasang atau kemas kini launcher rasmi (HoYoPlay / Kuro / Gryphline / Silver Palace / NTE) dahulu.",
+                    Loc.Format("Msg_LauncherMissing", card.Title),
                     "Anime Games Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
@@ -465,13 +519,13 @@ namespace AnimeGamesLauncher
                 if (card.IsInstalled)
                 {
                     MessageBox.Show(this,
-                        "Executable game untuk " + card.Title + " tidak dijumpai dalam folder pemasangannya.\n\nBuka launcher rasmi untuk membaiki pemasangan, atau \"Tukar lokasi\u2026\" untuk memilih folder lain.",
+                        Loc.Format("Msg_ExeMissing", card.Title),
                         "Anime Games Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 else
                 {
                     MessageBox.Show(this,
-                        card.Title + " belum dipasang di PC ini.\n\nBuka launcher rasmi untuk memasang atau mengemas kininya, atau \"Cari folder\u2026\" untuk memilih folder pemasangan sedia ada.",
+                        Loc.Format("Msg_NotInstalled", card.Title),
                         "Anime Games Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 return;
@@ -483,7 +537,7 @@ namespace AnimeGamesLauncher
         {
             if (string.IsNullOrEmpty(exePath) || !File.Exists(exePath))
             {
-                MessageBox.Show(this, "Fail yang hendak dibuka tidak dijumpai:\n" + exePath, "Anime Games Launcher", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, Loc.Format("Msg_FileMissing", exePath), "Anime Games Launcher", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             try
@@ -501,7 +555,7 @@ namespace AnimeGamesLauncher
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "Tidak dapat membuka " + Path.GetFileName(exePath) + ":\n" + ex.Message, "Anime Games Launcher", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, Loc.Format("Msg_CannotOpen", Path.GetFileName(exePath), ex.Message), "Anime Games Launcher", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
@@ -570,7 +624,7 @@ namespace AnimeGamesLauncher
             string selected = null;
             using (WinForms.FolderBrowserDialog dialog = new WinForms.FolderBrowserDialog())
             {
-                dialog.Description = "Pilih folder pemasangan " + card.Title + " (mengandungi " + string.Join(" atau ", card.Definition.MarkerFiles) + ")";
+                dialog.Description = Loc.Format("FindFolder_Description", card.Title, string.Join(Loc.Get("Common_Or"), card.Definition.MarkerFiles));
                 dialog.ShowNewFolderButton = false;
                 if (card.IsInstalled && !string.IsNullOrEmpty(card.InstallPath) && Directory.Exists(card.InstallPath))
                 {
@@ -587,12 +641,12 @@ namespace AnimeGamesLauncher
             try { normalized = PathUtil.NormalizeDirectory(selected); }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "Laluan folder tidak sah:\n" + ex.Message, "Anime Games Launcher", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, Loc.Format("Msg_InvalidFolderPath", ex.Message), "Anime Games Launcher", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             if (PathUtil.IsDriveRoot(normalized))
             {
-                MessageBox.Show(this, "Sila pilih folder game, bukan keseluruhan drive.", "Anime Games Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(this, Loc.Get("Msg_ChooseFolderNotDrive"), "Anime Games Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
             string real = PathUtil.ResolveFinalPath(normalized);
@@ -600,7 +654,7 @@ namespace AnimeGamesLauncher
             if (!GameCatalog.IsValidGameFolder(card.Definition, real, out marker))
             {
                 MessageBox.Show(this,
-                    "Folder yang dipilih bukan folder " + card.Title + " yang sah.\n\nPastikan folder itu mengandungi " + string.Join(" atau ", card.Definition.MarkerFiles) + ".",
+                    Loc.Format("Msg_NotValidGameFolder", card.Title, string.Join(Loc.Get("Common_Or"), card.Definition.MarkerFiles)),
                     "Anime Games Launcher", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
@@ -632,8 +686,8 @@ namespace AnimeGamesLauncher
             _buildingEvictions = false;
             _dialogDrives = SafeGetDrives();
 
-            MoveTitleText.Text = "Pindah " + card.Title;
-            MoveSubtitleText.Text = "Pilih drive tujuan. Game disalin dan disahkan sepenuhnya di lokasi baharu sebelum folder asal ditukar. Jika drive tujuan sudah mempunyai game lain, anda boleh memindahkannya keluar dahulu untuk mengosongkan ruang.";
+            MoveTitleText.Text = Loc.Format("Move_Title", card.Title);
+            MoveSubtitleText.Text = Loc.Get("Move_Subtitle");
             MoveSourceEmblem.Text = card.Emblem;
             MoveSourceName.Text = card.Title;
             MoveSourcePath.Text = card.InstallPath;
@@ -642,7 +696,7 @@ namespace AnimeGamesLauncher
             MoveSourceTile.Background = card.BannerBrush;
             if (card.LinkPaths.Count > 0)
             {
-                MoveSourceLink.Text = "Junction sedia ada: " + string.Join("  \u00b7  ", card.LinkPaths);
+                MoveSourceLink.Text = Loc.Format("Move_ExistingJunctions", string.Join("  \u00b7  ", card.LinkPaths));
                 MoveSourceLink.ToolTip = string.Join("\n", card.LinkPaths);
                 MoveSourceLink.Visibility = Visibility.Visible;
             }
@@ -753,13 +807,13 @@ namespace AnimeGamesLauncher
                 {
                     MoveJunctionToggle.IsChecked = false;
                     MoveJunctionToggle.IsEnabled = false;
-                    MoveJunctionNote.Text = "Junction tidak disokong untuk drive rangkaian. Fail akan dipindah tanpa pautan di lokasi asal, jadi launcher asal (HoYoPlay, Gryphline, Kuro, Silver Palace, NTE) mungkin perlu ditetapkan semula kepada lokasi game yang baharu.";
+                    MoveJunctionNote.Text = Loc.Get("Move_JunctionNetwork");
                 }
                 else
                 {
                     MoveJunctionToggle.IsEnabled = true;
                     MoveJunctionToggle.IsChecked = _junctionPreference;
-                    MoveJunctionNote.Text = "Sangat disyorkan. Junction (pintu palsu NTFS) dikekalkan di lokasi asal supaya launcher asal (HoYoPlay, Gryphline, Kuro, Silver Palace, NTE) dan shortcut sedia ada terus menjumpai game tanpa tetapan semula.";
+                    MoveJunctionNote.Text = Loc.Get("Move_JunctionLocal");
                 }
             }
             finally
@@ -831,7 +885,7 @@ namespace AnimeGamesLauncher
                 if (_moveTarget != null && onDrive > 0)
                 {
                     EvictionSection.Visibility = Visibility.Visible;
-                    EvictionTitle.Text = "Buat ruang di " + _moveTarget.Name + " dahulu (pilihan)";
+                    EvictionTitle.Text = Loc.Format("Move_EvictionTitle", _moveTarget.Name);
                 }
                 else
                 {
@@ -923,10 +977,10 @@ namespace AnimeGamesLauncher
             }
             if (_moveTarget == null)
             {
-                SetSpaceBox(true, false, "\uE7BA", "Tiada drive lain selain " + _moveGame.DriveRoot.TrimEnd('\\') + ". Sambungkan atau pasang drive lain dahulu.");
+                SetSpaceBox(true, false, "\uE7BA", Loc.Format("Move_NoOtherDrive", _moveGame.DriveRoot.TrimEnd('\\')));
                 PlanList.ItemsSource = null;
                 PlanEstimateText.Text = string.Empty;
-                MoveHintText.Text = "Tiada drive tujuan yang tersedia.";
+                MoveHintText.Text = Loc.Get("Move_NoTarget");
                 StartMoveButton.IsEnabled = false;
                 return;
             }
@@ -952,12 +1006,12 @@ namespace AnimeGamesLauncher
             {
                 if (!destinations.Add(step.DestinationPath))
                 {
-                    problem = "Dua game menggunakan lokasi tujuan yang sama: " + step.DestinationPath + ". Pilih drive tujuan lain.";
+                    problem = Loc.Format("Move_SameDestination", step.DestinationPath);
                     break;
                 }
                 if (step.Game.IsRunning)
                 {
-                    problem = step.Game.Title + " sedang berjalan. Tutup game itu dahulu sebelum memindahkannya.";
+                    problem = Loc.Format("Move_GameRunning", step.Game.Title);
                     break;
                 }
             }
@@ -970,7 +1024,7 @@ namespace AnimeGamesLauncher
                     if (drive != null && total > drive.FreeBytes)
                     {
                         List<string> names = group.Select(s => s.Game.Title).ToList();
-                        problem = "Ruang di " + drive.Name + " tidak cukup untuk memindahkan " + string.Join(" dan ", names) + " ke sana serentak. Pilih drive tujuan lain untuk game tersebut.";
+                        problem = Loc.Format("Move_EvictionsTooBig", drive.Name, string.Join(Loc.Get("Common_And"), names));
                         break;
                     }
                 }
@@ -981,19 +1035,30 @@ namespace AnimeGamesLauncher
 
             if (enough)
             {
-                string text = "Cukup ruang di " + _moveTarget.Name + ". " + PathUtil.FormatBytes(targetFree) + " kosong";
-                if (evictCount > 0) text += " + " + PathUtil.FormatBytes(freed) + " dikosongkan daripada " + evictCount + " game";
-                text += "  \u00b7  perlu " + PathUtil.FormatBytes(need) + " (termasuk simpanan " + PathUtil.FormatBytes(margin) + ")";
-                text += "  \u00b7  baki selepas pindah \u2248 " + PathUtil.FormatBytes(baki) + ".";
+                string text = Loc.Format("Move_Enough", _moveTarget.Name, PathUtil.FormatBytes(targetFree));
+                if (evictCount > 0)
+                {
+                    text += evictCount == 1
+                        ? Loc.Format("Move_EnoughFreedOne", PathUtil.FormatBytes(freed))
+                        : Loc.Format("Move_EnoughFreedMany", PathUtil.FormatBytes(freed), evictCount);
+                }
+                text += Loc.Format("Move_Need", PathUtil.FormatBytes(need), PathUtil.FormatBytes(margin));
+                text += Loc.Format("Move_Remaining", PathUtil.FormatBytes(baki));
                 SetSpaceBox(false, true, "\uE73E", text);
             }
             else
             {
-                string text = "Ruang tidak cukup di " + _moveTarget.Name + ". Perlu " + PathUtil.FormatBytes(need) + " (termasuk simpanan " + PathUtil.FormatBytes(margin) + "), kosong " + PathUtil.FormatBytes(targetFree) + ".";
-                if (evictCount > 0) text += " Selepas memindahkan " + evictCount + " game keluar, masih kurang " + PathUtil.FormatBytes(need - (targetFree + freed)) + ".";
+                string text = Loc.Format("Move_NotEnough", _moveTarget.Name, PathUtil.FormatBytes(need),
+                                         PathUtil.FormatBytes(margin), PathUtil.FormatBytes(targetFree));
+                if (evictCount > 0)
+                {
+                    text += evictCount == 1
+                        ? Loc.Format("Move_StillShortOne", PathUtil.FormatBytes(need - (targetFree + freed)))
+                        : Loc.Format("Move_StillShortMany", evictCount, PathUtil.FormatBytes(need - (targetFree + freed)));
+                }
                 bool hasUnchecked = _evictions.Any(ev => ev.CanCheck && !ev.IsChecked);
-                if (hasUnchecked) text += " Tandakan game di bawah untuk dipindah keluar dahulu.";
-                else if (!_evictions.Any(ev => ev.CanCheck)) text += " Tiada game lain di " + _moveTarget.Name + " yang boleh dipindahkan keluar.";
+                if (hasUnchecked) text += Loc.Get("Move_TickBelow");
+                else if (!_evictions.Any(ev => ev.CanCheck)) text += Loc.Format("Move_NoEvictable", _moveTarget.Name);
                 SetSpaceBox(true, false, "\uE7BA", text);
             }
 
@@ -1001,11 +1066,11 @@ namespace AnimeGamesLauncher
             {
                 if (enough)
                 {
-                    EvictionCaption.Text = "Ruang di " + _moveTarget.Name + " sudah cukup, tetapi anda masih boleh memindahkan game lain di " + _moveTarget.Name + " keluar dahulu untuk mengosongkan drive ini sebelum " + _moveGame.Title + " dipindah masuk.";
+                    EvictionCaption.Text = Loc.Format("Move_EvictCaptionEnough", _moveTarget.Name, _moveGame.Title);
                 }
                 else
                 {
-                    EvictionCaption.Text = "Ruang di " + _moveTarget.Name + " tidak cukup untuk " + _moveGame.Title + ". Tandakan game lain di " + _moveTarget.Name + " yang mahu dipindahkan ke drive lain dahulu \u2014 ia akan dipindah sebelum " + _moveGame.Title + " masuk.";
+                    EvictionCaption.Text = Loc.Format("Move_EvictCaptionShort", _moveTarget.Name, _moveGame.Title);
                 }
             }
 
@@ -1016,23 +1081,26 @@ namespace AnimeGamesLauncher
             foreach (MoveStep step in steps)
             {
                 if (!step.IsEviction) continue;
-                lines.Add("Langkah " + index + "  \u00b7  Pindah keluar " + step.Game.Title + " (" + PathUtil.FormatBytes(step.Game.SizeBytes) + "):  " + step.SourcePath + "  \u2192  " + step.DestinationPath);
+                lines.Add(Loc.Format("Move_PlanEvict", index, step.Game.Title, PathUtil.FormatBytes(step.Game.SizeBytes), step.SourcePath, step.DestinationPath));
                 totalBytes += step.Game.SizeBytes;
                 index++;
             }
-            lines.Add("Langkah " + index + "  \u00b7  Pindah " + _moveGame.Title + " (" + PathUtil.FormatBytes(mainBytes) + "):  " + _moveGame.InstallPath + "  \u2192  " + steps[steps.Count - 1].DestinationPath);
+            lines.Add(Loc.Format("Move_PlanMain", index, _moveGame.Title, PathUtil.FormatBytes(mainBytes), _moveGame.InstallPath, steps[steps.Count - 1].DestinationPath));
             PlanList.ItemsSource = lines;
-            PlanEstimateText.Text = steps.Count + " langkah  \u00b7  " + PathUtil.FormatBytes(totalBytes) + " akan dipindah" +
-                                    (junction ? "  \u00b7  junction dikekalkan di lokasi lama" : "  \u00b7  tanpa junction (lokasi lama dipadam)");
+            string estimate = steps.Count == 1
+                ? Loc.Format("Move_EstimateOne", PathUtil.FormatBytes(totalBytes))
+                : Loc.Format("Move_EstimateMany", steps.Count, PathUtil.FormatBytes(totalBytes));
+            PlanEstimateText.Text = estimate +
+                                    (junction ? Loc.Get("Move_PlanJunctionKept") : Loc.Get("Move_PlanNoJunction"));
 
             // Hint
             string hint;
             if (problem != null) hint = problem;
-            else if (!enough) hint = "Ruang tidak cukup \u2014 pilih game untuk dipindah keluar dahulu atau pilih drive lain.";
-            else hint = "Folder asal tidak disentuh sehingga salinan di tujuan disahkan sepenuhnya.";
+            else if (!enough) hint = Loc.Get("Move_HintNoSpace");
+            else hint = Loc.Get("Move_HintSafe");
             if (problem == null && enough && !junction)
             {
-                hint += " Tanpa junction, launcher asal mungkin perlu ditetapkan semula kepada lokasi baharu.";
+                hint += Loc.Get("Move_HintNoJunctionSuffix");
             }
             MoveHintText.Text = hint;
 
@@ -1148,7 +1216,7 @@ namespace AnimeGamesLauncher
 
                     if (result == null)
                     {
-                        errorMessage = "Tiada keputusan daripada enjin pemindahan.";
+                        errorMessage = Loc.Get("Result_NoEngineResult");
                         failedIndex = i;
                         break;
                     }
@@ -1161,7 +1229,7 @@ namespace AnimeGamesLauncher
                     }
                     if (!result.Success)
                     {
-                        errorMessage = string.IsNullOrEmpty(result.Message) ? "Pemindahan tidak berjaya." : result.Message;
+                        errorMessage = string.IsNullOrEmpty(result.Message) ? Loc.Get("Result_NoFailureMessage") : result.Message;
                         failedIndex = i;
                         break;
                     }
@@ -1233,11 +1301,11 @@ namespace AnimeGamesLauncher
                 foreach (CompletedStep cs in _completedSteps)
                 {
                     if (!cs.Step.IsEviction) continue;
-                    evicted.Add("\u2022 " + cs.Step.Game.Title + "  \u2192  " + cs.Result.DestinationPath + (cs.Result.JunctionCreated ? "  (junction di " + cs.Step.SourcePath + ")" : "  (tanpa junction)"));
+                    evicted.Add("\u2022 " + cs.Step.Game.Title + "  \u2192  " + cs.Result.DestinationPath + (cs.Result.JunctionCreated ? Loc.Format("Result_StepJunction", cs.Step.SourcePath) : Loc.Get("Result_StepNoJunction")));
                 }
                 if (evicted.Count > 0)
                 {
-                    noteParts.Add("Dipindahkan keluar dahulu untuk buat ruang:" + Environment.NewLine + string.Join(Environment.NewLine, evicted));
+                    noteParts.Add(Loc.Get("Result_NoteEvicted") + Environment.NewLine + string.Join(Environment.NewLine, evicted));
                 }
             }
             else if (_completedSteps.Count > 0)
@@ -1245,9 +1313,9 @@ namespace AnimeGamesLauncher
                 List<string> done = new List<string>();
                 foreach (CompletedStep cs in _completedSteps)
                 {
-                    done.Add("\u2022 " + cs.Step.Game.Title + "  \u2192  " + cs.Result.DestinationPath + (cs.Result.JunctionCreated ? "  (junction di " + cs.Step.SourcePath + ")" : "  (tanpa junction)"));
+                    done.Add("\u2022 " + cs.Step.Game.Title + "  \u2192  " + cs.Result.DestinationPath + (cs.Result.JunctionCreated ? Loc.Format("Result_StepJunction", cs.Step.SourcePath) : Loc.Get("Result_StepNoJunction")));
                 }
-                noteParts.Add("Langkah yang telah selesai (tidak dibatalkan):" + Environment.NewLine + string.Join(Environment.NewLine, done));
+                noteParts.Add(Loc.Get("Result_NoteDone") + Environment.NewLine + string.Join(Environment.NewLine, done));
             }
             if (warnings.Count > 0) noteParts.Add(string.Join(Environment.NewLine, warnings.ToArray()));
             string note = string.Join(Environment.NewLine + Environment.NewLine, noteParts.ToArray());
@@ -1267,49 +1335,49 @@ namespace AnimeGamesLauncher
             if (kind == ResultKind.Success && lastResult != null)
             {
                 SetResultIcon(OkBg, OkBorder, "\uE73E", OkIcon);
-                ResultTitle.Text = "Pemindahan selesai!";
+                ResultTitle.Text = Loc.Get("Result_TitleSuccess");
                 ResultSubtitle.Text = steps.Count > 1
-                    ? steps.Count + " pemindahan berjaya. " + mainGame.Title + " kini berada di " + lastResult.DestinationPath + "."
-                    : (string.IsNullOrEmpty(lastResult.Message) ? "Game berjaya dipindahkan." : lastResult.Message);
+                    ? Loc.Format("Result_SubtitleMulti", steps.Count, mainGame.Title, lastResult.DestinationPath)
+                    : (string.IsNullOrEmpty(lastResult.Message) ? Loc.Get("Result_SubtitleSingle") : lastResult.Message);
                 ResultFromText.Text = lastResult.SourcePath;
                 ResultToText.Text = lastResult.DestinationPath;
-                ResultSizeText.Text = PathUtil.FormatBytes(lastResult.TotalBytes) + " \u00b7 " + PathUtil.FormatCount(lastResult.TotalFiles) + " fail";
+                ResultSizeText.Text = Loc.Format("Result_SizeFiles", PathUtil.FormatBytes(lastResult.TotalBytes), PathUtil.FormatCount(lastResult.TotalFiles));
                 ResultTimeText.Text = FormatElapsed(lastResult.Elapsed);
                 ResultJunctionText.Text = lastResult.JunctionCreated
-                    ? "Junction dibuat di " + lastResult.SourcePath + " \u2014 launcher dan shortcut lama masih berfungsi"
-                    : "Tiada junction \u2014 lokasi lama telah dipadam";
+                    ? Loc.Format("Result_JunctionCreated", lastResult.SourcePath)
+                    : Loc.Get("Result_NoJunction");
                 ResultDetailsPanel.Visibility = Visibility.Visible;
-                ResultPrimaryButton.Content = "Buka folder tujuan";
-                ResultSecondaryButton.Content = "Kembali";
+                ResultPrimaryButton.Content = Loc.Get("Result_OpenDestination");
+                ResultSecondaryButton.Content = Loc.Get("Common_Back");
                 ResultSecondaryButton.Visibility = Visibility.Visible;
             }
             else if (kind == ResultKind.Cancelled)
             {
                 SetResultIcon(MakeBrush(58, 46, 23), MakeBrush(107, 83, 41), "\uE7BA", CancelIcon);
-                ResultTitle.Text = "Pemindahan dibatalkan";
+                ResultTitle.Text = Loc.Get("Result_TitleCancelled");
                 // The engine message already starts with "Pemindahan dibatalkan."; keep only its extra details.
-                string detail = "Folder asal tidak diubah.";
+                string detail = Loc.Get("Result_CancelDetail");
                 if (cancelledResult != null && !string.IsNullOrEmpty(cancelledResult.Message))
                 {
                     string msg = cancelledResult.Message.Trim();
-                    string lead = "Pemindahan dibatalkan.";
+                    string lead = Loc.Get("Result_CancelLead");
                     if (msg.StartsWith(lead, StringComparison.OrdinalIgnoreCase)) msg = msg.Substring(lead.Length).Trim();
                     if (msg.Length > 0) detail = msg;
                 }
                 string cancelledPrefix = failedIndex >= 0 && failedIndex < steps.Count
-                    ? "Pemindahan " + steps[failedIndex].Game.Title + " dibatalkan."
-                    : "Pemindahan dibatalkan.";
+                    ? Loc.Format("Result_CancelPrefixGame", steps[failedIndex].Game.Title)
+                    : Loc.Get("Result_CancelPrefix");
                 ResultSubtitle.Text = cancelledPrefix + " " + detail;
                 ResultDetailsPanel.Visibility = Visibility.Collapsed;
-                ResultPrimaryButton.Content = "Kembali";
+                ResultPrimaryButton.Content = Loc.Get("Common_Back");
             }
             else
             {
                 SetResultIcon(WarnBg, WarnBorder, "\uE711", ErrorIcon);
-                ResultTitle.Text = "Pemindahan tidak berjaya";
-                ResultSubtitle.Text = string.IsNullOrEmpty(errorMessage) ? "Ralat tidak diketahui." : errorMessage;
+                ResultTitle.Text = Loc.Get("Result_TitleFailed");
+                ResultSubtitle.Text = string.IsNullOrEmpty(errorMessage) ? Loc.Get("Result_UnknownError") : errorMessage;
                 ResultDetailsPanel.Visibility = Visibility.Collapsed;
-                ResultPrimaryButton.Content = "Kembali";
+                ResultPrimaryButton.Content = Loc.Get("Common_Back");
             }
             ResultOverlay.Visibility = Visibility.Visible;
         }
@@ -1324,7 +1392,7 @@ namespace AnimeGamesLauncher
 
         private static string FormatElapsed(TimeSpan elapsed)
         {
-            if (elapsed.TotalSeconds < 1) return elapsed.TotalSeconds.ToString("0.0") + " saat";
+            if (elapsed.TotalSeconds < 1) return Loc.Format("Result_ElapsedSeconds", elapsed.TotalSeconds.ToString("0.0"));
             return PathUtil.FormatDuration(elapsed);
         }
 
@@ -1334,22 +1402,22 @@ namespace AnimeGamesLauncher
 
         private void ShowStepProgress(MoveStep step, int number, int total, bool junction)
         {
-            ProgressKicker.Text = "LANGKAH " + number + " DARIPADA " + total;
-            ProgressStepText.Text = step.Game.Title + (step.IsEviction ? "  \u00b7  pindah keluar dahulu" : "  \u00b7  game utama");
-            ProgressTitle.Text = "Memindahkan " + step.Game.Title;
+            ProgressKicker.Text = Loc.Format("Progress_Kicker", number, total);
+            ProgressStepText.Text = step.Game.Title + (step.IsEviction ? Loc.Get("Progress_StepEvict") : Loc.Get("Progress_StepMain"));
+            ProgressTitle.Text = Loc.Format("Progress_Moving", step.Game.Title);
             ProgressPaths.Text = step.SourcePath + "   \u2192   " + step.DestinationPath +
-                                 (junction ? "   \u00b7   Junction akan dibuat" : "   \u00b7   Tanpa junction");
+                                 (junction ? Loc.Get("Progress_PathJunction") : Loc.Get("Progress_PathNoJunction"));
             ProgressPercent.Text = "0%";
             MainProgressFillColumn.Width = new GridLength(0, GridUnitType.Star);
             MainProgressRestColumn.Width = new GridLength(1, GridUnitType.Star);
-            ProgressPhaseText.Text = "Menyemak...";
-            ProgressSubPhaseText.Text = "Menyemak folder dan ruang kosong";
+            ProgressPhaseText.Text = Loc.Get("Progress_Checking");
+            ProgressSubPhaseText.Text = Loc.Get("Progress_CheckingDetail");
             ProgressCopiedText.Text = "0 B / " + PathUtil.FormatBytes(step.Game.SizeBytes);
-            ProgressFilesText.Text = "0 / \u2026 fail";
+            ProgressFilesText.Text = Loc.Get("Progress_FilesSample");
             ProgressSpeedText.Text = "\u2014";
             ProgressEtaText.Text = "\u2014";
-            ProgressMessageText.Text = "Menyemak folder dan ruang kosong...";
-            CancelButton.Content = "Batalkan";
+            ProgressMessageText.Text = Loc.Get("Progress_CheckingMessage");
+            CancelButton.Content = Loc.Get("Progress_Cancel");
             CancelButton.IsEnabled = true;
         }
 
@@ -1366,7 +1434,7 @@ namespace AnimeGamesLauncher
             ProgressPercent.Text = shownPercent + "%";
 
             ProgressCopiedText.Text = PathUtil.FormatBytes(p.CopiedBytes) + " / " + PathUtil.FormatBytes(p.TotalBytes);
-            ProgressFilesText.Text = PathUtil.FormatCount(p.FilesCopied) + " / " + PathUtil.FormatCount(p.TotalFiles) + " fail";
+            ProgressFilesText.Text = Loc.Format("Progress_FilesOf", PathUtil.FormatCount(p.FilesCopied), PathUtil.FormatCount(p.TotalFiles));
             ProgressSpeedText.Text = p.BytesPerSecond > 0 ? PathUtil.FormatBytes((long)p.BytesPerSecond) + "/s" : "\u2014";
             ProgressEtaText.Text = p.Eta.HasValue && p.Phase == MovePhase.Copying ? PathUtil.FormatDuration(p.Eta.Value) : "\u2014";
             ProgressMessageText.Text = p.Message ?? string.Empty;
@@ -1374,30 +1442,30 @@ namespace AnimeGamesLauncher
             switch (p.Phase)
             {
                 case MovePhase.Preparing:
-                    ProgressPhaseText.Text = "Menyemak...";
-                    ProgressSubPhaseText.Text = "Menyemak folder dan ruang kosong";
+                    ProgressPhaseText.Text = Loc.Get("Progress_Checking");
+                    ProgressSubPhaseText.Text = Loc.Get("Progress_CheckingDetail");
                     break;
                 case MovePhase.Copying:
-                    ProgressPhaseText.Text = "Menyalin fail";
-                    ProgressSubPhaseText.Text = "Jangan tutup aplikasi";
+                    ProgressPhaseText.Text = Loc.Get("Progress_PhaseCopying");
+                    ProgressSubPhaseText.Text = Loc.Get("Progress_PhaseCopyingHint");
                     break;
                 case MovePhase.Verifying:
-                    ProgressPhaseText.Text = "Mengesahkan salinan";
-                    ProgressSubPhaseText.Text = "Membandingkan fail dan saiz";
+                    ProgressPhaseText.Text = Loc.Get("Progress_PhaseVerifying");
+                    ProgressSubPhaseText.Text = Loc.Get("Progress_PhaseVerifyingHint");
                     break;
                 case MovePhase.Finalizing:
-                    ProgressPhaseText.Text = "Memuktamadkan";
-                    ProgressSubPhaseText.Text = "Mengemas kini lokasi folder";
+                    ProgressPhaseText.Text = Loc.Get("Progress_PhaseFinalizing");
+                    ProgressSubPhaseText.Text = Loc.Get("Progress_PhaseFinalizingHint");
                     CancelButton.IsEnabled = false;
                     break;
                 case MovePhase.Done:
-                    ProgressPhaseText.Text = "Selesai";
-                    ProgressSubPhaseText.Text = "Memuat semula senarai";
+                    ProgressPhaseText.Text = Loc.Get("Progress_PhaseDone");
+                    ProgressSubPhaseText.Text = Loc.Get("Progress_PhaseDoneHint");
                     CancelButton.IsEnabled = false;
                     break;
                 case MovePhase.Cancelled:
-                    ProgressPhaseText.Text = "Dibatalkan";
-                    ProgressSubPhaseText.Text = "Folder asal tidak diubah";
+                    ProgressPhaseText.Text = Loc.Get("Progress_PhaseCancelled");
+                    ProgressSubPhaseText.Text = Loc.Get("Progress_PhaseCancelledHint");
                     CancelButton.IsEnabled = false;
                     break;
             }
@@ -1407,8 +1475,8 @@ namespace AnimeGamesLauncher
         {
             if (_moveCts == null || _moveCts.IsCancellationRequested) return;
             CancelButton.IsEnabled = false;
-            CancelButton.Content = "Membatalkan...";
-            ProgressMessageText.Text = "Membatalkan pemindahan...";
+            CancelButton.Content = Loc.Get("Progress_Cancelling");
+            ProgressMessageText.Text = Loc.Get("Progress_CancellingMessage");
             try { _moveCts.Cancel(); } catch { }
         }
 
@@ -1431,12 +1499,12 @@ namespace AnimeGamesLauncher
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show(this, "Tidak dapat membuka folder:\n" + ex.Message, "Anime Games Launcher", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        MessageBox.Show(this, Loc.Format("Result_OpenFolderFailed", ex.Message), "Anime Games Launcher", MessageBoxButton.OK, MessageBoxImage.Warning);
                     }
                 }
                 else
                 {
-                    MessageBox.Show(this, "Folder tujuan tidak dijumpai:\n" + destination, "Anime Games Launcher", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(this, Loc.Format("Result_DestinationMissing", destination), "Anime Games Launcher", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
                 return;
             }
@@ -1463,7 +1531,7 @@ namespace AnimeGamesLauncher
             if (_isMoving)
             {
                 MessageBoxResult answer = MessageBox.Show(this,
-                    "Pemindahan masih berjalan.\n\nBatalkan pemindahan dan tutup Anime Games Launcher?",
+                    Loc.Get("Msg_MoveStillRunning"),
                     "Anime Games Launcher", MessageBoxButton.YesNo, MessageBoxImage.Warning);
                 if (answer == MessageBoxResult.Yes)
                 {

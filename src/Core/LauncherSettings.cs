@@ -81,6 +81,24 @@ namespace AnimeGamesLauncher.Core
             WriteAll(all);
         }
 
+        /// <summary>Interface language: "ms" (Bahasa Melayu, default) or "en" (English).</summary>
+        public static string LoadLanguage()
+        {
+            string value;
+            if (ReadAll().TryGetValue("language", out value))
+            {
+                return Loc.Normalize(value);
+            }
+            return Loc.Malay;
+        }
+
+        public static void SaveLanguage(string language)
+        {
+            Dictionary<string, string> all = ReadAll();
+            all["language"] = Loc.Normalize(language);
+            WriteAll(all);
+        }
+
         private static Dictionary<string, string> ReadAll()
         {
             Dictionary<string, string> result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);

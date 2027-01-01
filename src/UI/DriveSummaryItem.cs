@@ -27,15 +27,15 @@ namespace AnimeGamesLauncher.UI
             Drive = drive;
             Name = drive.Name;
             Label = drive.VolumeLabel;
-            FreeText = PathUtil.FormatBytes(drive.FreeBytes) + " kosong";
-            TotalText = "daripada " + PathUtil.FormatBytes(drive.TotalBytes);
+            FreeText = PathUtil.FormatBytes(drive.FreeBytes) + Loc.Get("Drive_FreeSuffix");
+            TotalText = Loc.Format("Drive_OfTotal", PathUtil.FormatBytes(drive.TotalBytes));
             UsedPercent = Math.Max(0, Math.Min(100, drive.UsedPercent));
             GamesText = gameCount > 0
-                ? gameCount + " game  ·  " + PathUtil.FormatBytes(gameBytes)
-                : "Tiada game di sini";
+                ? Loc.Format(gameCount == 1 ? "Drive_GamesOne" : "Drive_GamesMany", gameCount, PathUtil.FormatBytes(gameBytes))
+                : Loc.Get("Drive_NoGames");
             if (isMostSpacious)
             {
-                BadgeText = "Paling lapang";
+                BadgeText = Loc.Get("Drive_MostSpacious");
                 BadgeVisibility = Visibility.Visible;
             }
             else

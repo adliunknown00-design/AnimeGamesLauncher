@@ -24,7 +24,7 @@ namespace AnimeGamesLauncher.Core
                     catch { label = string.Empty; }
                     if (string.IsNullOrWhiteSpace(label))
                     {
-                        label = drive.DriveType == DriveType.Fixed ? "Cakera Tempatan" : "Tanpa Label";
+                        label = drive.DriveType == DriveType.Fixed ? Loc.Get("Drive_DefaultFixedLabel") : Loc.Get("Drive_DefaultNoLabel");
                     }
 
                     DriveEntry entry = new DriveEntry();
@@ -52,11 +52,11 @@ namespace AnimeGamesLauncher.Core
         {
             switch (type)
             {
-                case DriveType.Fixed: return "Pemacu tetap";
-                case DriveType.Removable: return "Pemacu boleh alih";
-                case DriveType.Network: return "Drive rangkaian";
-                case DriveType.Ram: return "Cakera RAM";
-                default: return "Pemacu";
+                case DriveType.Fixed: return Loc.Get("Drive_TypeFixed");
+                case DriveType.Removable: return Loc.Get("Drive_TypeRemovable");
+                case DriveType.Network: return Loc.Get("Drive_TypeNetwork");
+                case DriveType.Ram: return Loc.Get("Drive_TypeRam");
+                default: return Loc.Get("Drive_TypeOther");
             }
         }
 

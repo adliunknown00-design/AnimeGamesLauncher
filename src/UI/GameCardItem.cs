@@ -74,7 +74,14 @@ namespace AnimeGamesLauncher.UI
         public string Title { get { return Definition.Title; } }
         public string Publisher { get { return Definition.Publisher; } }
         public string Emblem { get { return Definition.Emblem; } }
-        public string LauncherLabel { get { return Definition.LauncherLabel; } }
+        public string LauncherLabel
+        {
+            get
+            {
+                if (Loc.IsEnglish && !string.IsNullOrEmpty(Definition.LauncherLabelEn)) return Definition.LauncherLabelEn;
+                return Definition.LauncherLabel;
+            }
+        }
         public LinearGradientBrush BannerBrush { get; private set; }
         public SolidColorBrush EmblemRingBrush { get; private set; }
 
@@ -102,7 +109,7 @@ namespace AnimeGamesLauncher.UI
             get
             {
                 if (!_detected.IsInstalled || _detected.LinkPaths.Count == 0) return string.Empty;
-                return "Pautan: " + string.Join("  ·  ", _detected.LinkPaths);
+                return Loc.Format("Card_LinkText", string.Join("  \u00b7  ", _detected.LinkPaths));
             }
         }
 
@@ -111,13 +118,13 @@ namespace AnimeGamesLauncher.UI
             get
             {
                 if (_detected.LinkPaths.Count == 0) return null;
-                return "Junction lama yang masih menunjuk ke lokasi sebenar:\n" + string.Join("\n", _detected.LinkPaths);
+                return Loc.Format("Card_LinkTip", string.Join("\n", _detected.LinkPaths));
             }
         }
 
         public string PathText
         {
-            get { return _detected.IsInstalled ? _detected.InstallPath : "Tidak dijumpai di drive tempatan"; }
+            get { return _detected.IsInstalled ? _detected.InstallPath : Loc.Get("Card_NotFound"); }
         }
 
         public string PathToolTip
@@ -130,7 +137,7 @@ namespace AnimeGamesLauncher.UI
             get
             {
                 if (!_detected.IsInstalled) return "—";
-                if (!_sizeKnown) return "Mengira saiz…";
+                if (!_sizeKnown) return Loc.Get("Card_CountingSize");
                 return PathUtil.FormatBytes(_sizeBytes);
             }
         }
@@ -139,10 +146,10 @@ namespace AnimeGamesLauncher.UI
         {
             get
             {
-                if (!_detected.IsInstalled) return "Belum dipasang";
-                if (_isRunning) return "Sedang berjalan";
-                if (_detected.LinkPaths.Count > 0) return "Pautan junction";
-                return "Dipasang";
+                if (!_detected.IsInstalled) return Loc.Get("Card_StatusNotInstalled");
+                if (_isRunning) return Loc.Get("Card_StatusRunning");
+                if (_detected.LinkPaths.Count > 0) return Loc.Get("Card_StatusLinked");
+                return Loc.Get("Card_StatusInstalled");
             }
         }
 
@@ -179,9 +186,18 @@ namespace AnimeGamesLauncher.UI
         {
             get
             {
-                if (_isRunning) return "Sedang berjalan";
-                if (!UsesLauncher) return "Main";
-                string label = Definition.LauncherLabel ?? "Buka launcher";
+                if (_isRunning) return Loc.Get("Card_StatusRunning");
+                if (!UsesLauncher) return Loc.Get("Card_Play");
+                string label = LauncherLabel ?? Loc.Get("Card_OpenLauncher");
+                if (Loc.IsEnglish)
+                {
+                    if (label.StartsWith("Open Launcher ", StringComparison.OrdinalIgnoreCase))
+                        return "Open " + label.Substring("Open Launcher ".Length);
+                    if (label.StartsWith("Open ", StringComparison.OrdinalIgnoreCase) &&
+                        label.EndsWith(" Launcher", StringComparison.OrdinalIgnoreCase))
+                        return label.Substring(0, label.Length - " Launcher".Length);
+                    return label;
+                }
                 return label.Replace("Buka Launcher ", "Buka ");
             }
         }
@@ -194,8 +210,8 @@ namespace AnimeGamesLauncher.UI
         {
             get
             {
-                if (!UsesLauncher) return "Lancarkan game";
-                return (Definition.LauncherLabel ?? "Buka launcher") + " \u2014 untuk main, pasang atau kemas kini game";
+                if (!UsesLauncher) return Loc.Get("Card_PlayTip");
+                return Loc.Format("Card_LauncherTip", LauncherLabel ?? Loc.Get("Card_OpenLauncher"));
             }
         }
 
@@ -214,7 +230,7 @@ namespace AnimeGamesLauncher.UI
         public bool CanPlayDirect { get { return !_isRunning && HasGameExe; } }
 
         /// <summary>Ghost button: "Main terus" in wrapper mode, the launcher caption in direct mode.</summary>
-        public string SecondaryActionText { get { return _launcherMode ? "Main terus" : (Definition.LauncherLabel ?? "Buka launcher"); } }
+        public string SecondaryActionText { get { return _launcherMode ? Loc.Get("Card_PlayDirect") : (LauncherLabel ?? Loc.Get("Card_OpenLauncher")); } }
 
         public Visibility SecondaryActionVisibility
         {
@@ -229,9 +245,16 @@ namespace AnimeGamesLauncher.UI
         {
             get
             {
-                if (_launcherMode) return "Lancar terus fail exe game tanpa melalui launcher (kemas kini dibuat melalui launcher sahaja)";
-                return "Buka launcher rasmi game ini";
+                if (_launcherMode) return Loc.Get("Card_PlayDirectTip");
+                return Loc.Get("Card_OpenLauncherTip");
             }
+        }
+
+        /// <summary>Re-read every localized caption after the interface language changes.</summary>
+        public void RefreshLanguage()
+        {
+            RaiseAll();
+            Raise("LauncherLabel");
         }
 
         public void SetLauncherMode(bool launcherMode)
@@ -248,7 +271,7 @@ namespace AnimeGamesLauncher.UI
             get { return _detected.IsInstalled && _sizeKnown && !_isRunning && _sizeBytes > 0; }
         }
 
-        public string FindFolderButtonText { get { return _detected.IsInstalled ? "Tukar lokasi…" : "Cari folder…"; } }
+        public string FindFolderButtonText { get { return Loc.Get(_detected.IsInstalled ? "Card_ChangeLocation" : "Card_FindFolder"); } }
 
         public void ApplyDetection(DetectedGame detected)
         {

@@ -1,6 +1,7 @@
 ﻿<Window x:Class="AnimeGamesLauncher.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:AnimeGamesLauncher.UI"
         Title="Anime Games Launcher" Height="950" Width="1420" MinHeight="780" MinWidth="1240"
         WindowStartupLocation="CenterScreen" Background="{StaticResource BgBrush}"
         Icon="Assets/Launcher.ico" UseLayoutRounding="True"
@@ -74,20 +75,24 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Anime Games Launcher" FontSize="25" FontWeight="Bold" Foreground="{StaticResource TextBrush}"/>
                             <Border Background="#1A2B4D" CornerRadius="7" Padding="8,2" Margin="10,5,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="v1.2.1" FontSize="10.5" Foreground="#9DBBFF" FontWeight="SemiBold"/>
+                                <TextBlock Text="v1.2.2" FontSize="10.5" Foreground="#9DBBFF" FontWeight="SemiBold"/>
                             </Border>
                         </StackPanel>
-                        <TextBlock Text="Akses, main dan pindah game anime anda antara drive dengan selamat" FontSize="12.5" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
+                        <TextBlock Text="{ui:Loc Header_Subtitle}" FontSize="12.5" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
                     </StackPanel>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <CheckBox x:Name="LauncherModeToggle" Style="{StaticResource ToggleSwitch}" Checked="LauncherModeToggle_Changed" Unchecked="LauncherModeToggle_Changed" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="Buka launcher rasmi (HoYoPlay, Gryphline, Kuro, Silver Palace, NTE) apabila butang utama ditekan, supaya kemas kini game diurus oleh launcher. Matikan untuk terus melancarkan fail exe game."/>
-                    <TextBlock Text="Buka melalui launcher" FontSize="12" Foreground="#CFE0FF" VerticalAlignment="Center" Margin="0,0,18,0" ToolTip="Buka launcher rasmi (HoYoPlay, Gryphline, Kuro, Silver Palace, NTE) apabila butang utama ditekan, supaya kemas kini game diurus oleh launcher. Matikan untuk terus melancarkan fail exe game."/>
+                    <CheckBox x:Name="LauncherModeToggle" Style="{StaticResource ToggleSwitch}" Checked="LauncherModeToggle_Changed" Unchecked="LauncherModeToggle_Changed" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="{ui:Loc Header_LauncherModeTip}"/>
+                    <TextBlock Text="{ui:Loc Header_LauncherMode}" FontSize="12" Foreground="#CFE0FF" VerticalAlignment="Center" Margin="0,0,16,0" ToolTip="{ui:Loc Header_LauncherModeTip}"/>
+                    <ComboBox x:Name="LanguageComboBox" Style="{StaticResource DarkComboBox}" Width="138" Height="32" Margin="0,0,10,0" VerticalAlignment="Center" SelectionChanged="LanguageComboBox_SelectionChanged" AutomationProperties.AutomationId="LanguageComboBox" ToolTip="{ui:Loc Header_LanguageTip}">
+                        <ComboBoxItem Content="Bahasa Melayu" Tag="ms"/>
+                        <ComboBoxItem Content="English" Tag="en"/>
+                    </ComboBox>
                     <TextBlock x:Name="HeaderStatsText" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                    <Button x:Name="RefreshButton" Style="{StaticResource GhostButton}" Click="RefreshButton_Click" ToolTip="Imbas semula drive, lokasi game dan ruang kosong">
+                    <Button x:Name="RefreshButton" Style="{StaticResource GhostButton}" Click="RefreshButton_Click" ToolTip="{ui:Loc Header_RefreshTip}" AutomationProperties.AutomationId="RefreshButton">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="12" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                            <TextBlock Text="Imbas semula" VerticalAlignment="Center"/>
+                            <TextBlock Text="{ui:Loc Header_Refresh}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -135,10 +140,10 @@
             <!-- Section label -->
             <Grid Grid.Row="2" Margin="4,18,4,10">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="Perpustakaan game" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                    <TextBlock Text="{ui:Loc Library_Title}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
                     <TextBlock x:Name="LibraryStatsText" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="10,0,0,0"/>
                 </StackPanel>
-                <TextBlock Text="Klik Pindah untuk pindah game atau buat ruang di drive C: / D: dahulu" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="11.5" Foreground="{StaticResource MutedBrush}"/>
+                <TextBlock Text="{ui:Loc Library_Hint}" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="11.5" Foreground="{StaticResource MutedBrush}"/>
             </Grid>
 
             <!-- Library -->
@@ -209,11 +214,11 @@
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Grid.Column="0">
-                                                <TextBlock Text="LOKASI" FontSize="9.5" Foreground="#6F7F9B" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{ui:Loc Card_Location}" FontSize="9.5" Foreground="#6F7F9B" FontWeight="SemiBold"/>
                                                 <TextBlock Text="{Binding PathText}" FontSize="11.5" Foreground="#B7C6E2" FontFamily="Consolas" TextTrimming="CharacterEllipsis" ToolTip="{Binding PathToolTip}" Margin="0,2,0,0"/>
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" Margin="10,0,0,0">
-                                                <TextBlock Text="SAIZ" FontSize="9.5" Foreground="#6F7F9B" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                                                <TextBlock Text="{ui:Loc Card_Size}" FontSize="9.5" Foreground="#6F7F9B" FontWeight="SemiBold" HorizontalAlignment="Right"/>
                                                 <TextBlock Text="{Binding SizeText}" FontSize="12" FontWeight="SemiBold" Foreground="#E7EEFC" HorizontalAlignment="Right" Margin="0,2,0,0"/>
                                             </StackPanel>
                                         </Grid>
@@ -230,12 +235,12 @@
                                                     <TextBlock Text="{Binding PlayButtonText}" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                             </Button>
-                                            <Button Grid.Column="1" Style="{StaticResource SmallSecondaryButton}" Content="Pindah" IsEnabled="{Binding CanMove}" Click="MoveButton_Click" Tag="{Binding}" AutomationProperties.AutomationId="{Binding MoveAutomationId}" Margin="8,0,0,0" ToolTip="Pindah game ini ke drive lain atau buat ruang dahulu"/>
+                                            <Button Grid.Column="1" Style="{StaticResource SmallSecondaryButton}" Content="{ui:Loc Card_Move}" IsEnabled="{Binding CanMove}" Click="MoveButton_Click" Tag="{Binding}" AutomationProperties.AutomationId="{Binding MoveAutomationId}" Margin="8,0,0,0" ToolTip="{ui:Loc Card_MoveTip}"/>
                                         </Grid>
 
                                         <Grid Margin="0,7,0,0" MinHeight="24">
                                             <Button Style="{StaticResource SmallGhostButton}" Content="{Binding SecondaryActionText}" Visibility="{Binding SecondaryActionVisibility}" Click="LauncherButton_Click" Tag="{Binding}" AutomationProperties.AutomationId="{Binding LauncherAutomationId}" HorizontalAlignment="Left" ToolTip="{Binding SecondaryToolTip}"/>
-                                            <Button Style="{StaticResource SmallGhostButton}" Content="{Binding FindFolderButtonText}" Click="FindFolderButton_Click" Tag="{Binding}" AutomationProperties.AutomationId="{Binding FindAutomationId}" HorizontalAlignment="Right" ToolTip="Pilih folder game secara manual jika ia dipasang di lokasi lain"/>
+                                            <Button Style="{StaticResource SmallGhostButton}" Content="{Binding FindFolderButtonText}" Click="FindFolderButton_Click" Tag="{Binding}" AutomationProperties.AutomationId="{Binding FindAutomationId}" HorizontalAlignment="Right" ToolTip="{ui:Loc Card_FindFolderTip}"/>
                                         </Grid>
                                     </StackPanel>
                                 </Grid>
@@ -253,9 +258,7 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#8FB2FF" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                    <TextBlock Grid.Column="1" FontSize="11.5" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" VerticalAlignment="Center">
-                        Lokasi game dikesan automatik di semua drive tempatan. Pilihan <Run Text="Kekalkan lokasi asal (junction)" Foreground="#C9D8F5"/> memastikan launcher asal (HoYoPlay, Gryphline, Kuro, Silver Palace, NTE) terus menjumpai game selepas dipindahkan. Tutup game sebelum memindahkannya.
-                    </TextBlock>
+                    <TextBlock Grid.Column="1" FontSize="11.5" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" VerticalAlignment="Center"><Run Text="{ui:Loc Footer_NotePrefix}"/><Run Text="{ui:Loc Footer_NoteJunction}" Foreground="#C9D8F5"/><Run Text="{ui:Loc Footer_NoteSuffix}"/></TextBlock>
                 </Grid>
             </Border>
         </Grid>
@@ -272,11 +275,11 @@
 
                     <Grid Grid.Row="0" Margin="24,20,20,10">
                         <StackPanel>
-                            <TextBlock Text="PINDAH GAME" FontSize="10.5" FontWeight="Bold" Foreground="#8FB2FF"/>
+                            <TextBlock Text="{ui:Loc Move_Kicker}" FontSize="10.5" FontWeight="Bold" Foreground="#8FB2FF"/>
                             <TextBlock x:Name="MoveTitleText" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextBrush}" Margin="0,3,0,0"/>
                             <TextBlock x:Name="MoveSubtitleText" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
-                        <Button x:Name="MoveXButton" Style="{StaticResource GhostButton}" FontFamily="Segoe MDL2 Assets" FontSize="13" Content="&#xE711;" HorizontalAlignment="Right" VerticalAlignment="Top" Click="MoveCloseButton_Click" ToolTip="Tutup"/>
+                        <Button x:Name="MoveXButton" Style="{StaticResource GhostButton}" FontFamily="Segoe MDL2 Assets" FontSize="13" Content="&#xE711;" HorizontalAlignment="Right" VerticalAlignment="Top" Click="MoveCloseButton_Click" ToolTip="{ui:Loc Common_Close}"/>
                     </Grid>
 
                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="24,0,18,0">
@@ -302,8 +305,8 @@
                             </Border>
 
                             <!-- Target drives -->
-                            <TextBlock Text="1  Â·  Pilih drive tujuan" Style="{StaticResource SectionTitle}" Margin="0,18,0,0"/>
-                            <TextBlock Text="Game disalin dahulu dan disahkan sepadan, kemudian lokasi asal ditukar menjadi junction." FontSize="11.5" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,10" TextWrapping="Wrap"/>
+                            <TextBlock Text="{ui:Loc Move_TargetTitle}" Style="{StaticResource SectionTitle}" Margin="0,18,0,0"/>
+                            <TextBlock Text="{ui:Loc Move_TargetSubtitle}" FontSize="11.5" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,10" TextWrapping="Wrap"/>
                             <ItemsControl x:Name="TargetDrivesList">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
@@ -394,7 +397,7 @@
                                 </Grid.ColumnDefinitions>
                                 <CheckBox x:Name="MoveJunctionToggle" Style="{StaticResource ToggleSwitch}" IsChecked="True" Checked="MoveJunctionToggle_Changed" Unchecked="MoveJunctionToggle_Changed" VerticalAlignment="Top" Margin="0,2,12,0"/>
                                 <StackPanel Grid.Column="1">
-                                    <TextBlock Text="Kekalkan lokasi asal (junction)" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                                    <TextBlock Text="{ui:Loc Move_KeepJunction}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
                                     <TextBlock x:Name="MoveJunctionNote" FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </Grid>
@@ -402,7 +405,7 @@
                             <!-- Plan -->
                             <Border Background="#0F1D33" CornerRadius="14" Padding="14" BorderBrush="#2A4573" BorderThickness="1" Margin="0,14,0,6">
                                 <StackPanel>
-                                    <TextBlock Text="Rancangan pemindahan" FontSize="12.5" FontWeight="SemiBold" Foreground="#BFD3FF"/>
+                                    <TextBlock Text="{ui:Loc Move_PlanTitle}" FontSize="12.5" FontWeight="SemiBold" Foreground="#BFD3FF"/>
                                     <ItemsControl x:Name="PlanList" Margin="0,8,0,0">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
@@ -419,8 +422,8 @@
                     <Grid Grid.Row="2" Margin="24,12,24,20">
                         <TextBlock x:Name="MoveHintText" FontSize="11.5" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,280,0" TextWrapping="Wrap"/>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                            <Button x:Name="MoveCloseButton" Style="{StaticResource SecondaryButton}" Content="Tutup" Click="MoveCloseButton_Click" Margin="0,0,10,0" Height="44" Padding="20,0"/>
-                            <Button x:Name="StartMoveButton" Style="{StaticResource PrimaryButton}" Content="Mula Pindah" Click="StartMoveButton_Click" Height="44" Padding="24,0"/>
+                            <Button x:Name="MoveCloseButton" Style="{StaticResource SecondaryButton}" Content="{ui:Loc Common_Close}" Click="MoveCloseButton_Click" Margin="0,0,10,0" Height="44" Padding="20,0"/>
+                            <Button x:Name="StartMoveButton" Style="{StaticResource PrimaryButton}" Content="{ui:Loc Move_Start}" Click="StartMoveButton_Click" Height="44" Padding="24,0"/>
                         </StackPanel>
                     </Grid>
                 </Grid>
@@ -433,7 +436,7 @@
                 <StackPanel>
                     <Grid>
                         <Border Background="#1B2C4E" CornerRadius="7" Padding="9,4" HorizontalAlignment="Left">
-                            <TextBlock x:Name="ProgressKicker" Text="LANGKAH 1 DARIPADA 1" FontSize="10.5" FontWeight="Bold" Foreground="#9DBBFF"/>
+                            <TextBlock x:Name="ProgressKicker" Text="{ui:Loc Progress_KickerSample}" FontSize="10.5" FontWeight="Bold" Foreground="#9DBBFF"/>
                         </Border>
                         <TextBlock x:Name="ProgressStepText" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="11.5" Foreground="{StaticResource MutedBrush}"/>
                     </Grid>
@@ -442,8 +445,8 @@
                     <Grid Margin="0,16,0,0">
                         <TextBlock x:Name="ProgressPercent" Text="0%" FontSize="44" FontWeight="Bold" Foreground="{StaticResource TextBrush}"/>
                         <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center">
-                            <TextBlock x:Name="ProgressPhaseText" Text="Menyemak..." FontSize="13.5" FontWeight="SemiBold" Foreground="#A9C4FF" HorizontalAlignment="Right"/>
-                            <TextBlock x:Name="ProgressSubPhaseText" Text="Menyemak folder dan ruang kosong" FontSize="11.5" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right" Margin="0,2,0,0"/>
+                            <TextBlock x:Name="ProgressPhaseText" Text="{ui:Loc Progress_Checking}" FontSize="13.5" FontWeight="SemiBold" Foreground="#A9C4FF" HorizontalAlignment="Right"/>
+                            <TextBlock x:Name="ProgressSubPhaseText" Text="{ui:Loc Progress_CheckingDetail}" FontSize="11.5" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right" Margin="0,2,0,0"/>
                         </StackPanel>
                     </Grid>
                     <Border Height="12" CornerRadius="6" Background="#1D2A42" Margin="0,10,0,0">
@@ -458,23 +461,23 @@
                     <UniformGrid Columns="3" Margin="0,16,0,0">
                         <Border Background="#0C1424" CornerRadius="12" Padding="14,11" Margin="0,0,8,0">
                             <StackPanel>
-                                <TextBlock Text="DISALIN" FontSize="9.5" FontWeight="SemiBold" Foreground="#6F7F9B"/>
+                                <TextBlock Text="{ui:Loc Progress_LabelCopied}" FontSize="9.5" FontWeight="SemiBold" Foreground="#6F7F9B"/>
                                 <TextBlock x:Name="ProgressCopiedText" Text="0 B / 0 B" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" Margin="0,5,0,0"/>
-                                <TextBlock x:Name="ProgressFilesText" Text="0 / 0 fail" FontSize="10.5" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
+                                <TextBlock x:Name="ProgressFilesText" Text="{ui:Loc Progress_FilesSample}" FontSize="10.5" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
                             </StackPanel>
                         </Border>
                         <Border Background="#0C1424" CornerRadius="12" Padding="14,11" Margin="4,0,4,0">
                             <StackPanel>
-                                <TextBlock Text="KELAJUAN" FontSize="9.5" FontWeight="SemiBold" Foreground="#6F7F9B"/>
-                                <TextBlock x:Name="ProgressSpeedText" Text="â€”" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" Margin="0,5,0,0"/>
-                                <TextBlock Text="purata semasa" FontSize="10.5" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
+                                <TextBlock Text="{ui:Loc Progress_LabelSpeed}" FontSize="9.5" FontWeight="SemiBold" Foreground="#6F7F9B"/>
+                                <TextBlock x:Name="ProgressSpeedText" Text="—" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" Margin="0,5,0,0"/>
+                                <TextBlock Text="{ui:Loc Progress_SpeedNote}" FontSize="10.5" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
                             </StackPanel>
                         </Border>
                         <Border Background="#0C1424" CornerRadius="12" Padding="14,11" Margin="8,0,0,0">
                             <StackPanel>
-                                <TextBlock Text="BAKI MASA" FontSize="9.5" FontWeight="SemiBold" Foreground="#6F7F9B"/>
-                                <TextBlock x:Name="ProgressEtaText" Text="â€”" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" Margin="0,5,0,0"/>
-                                <TextBlock Text="anggaran" FontSize="10.5" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
+                                <TextBlock Text="{ui:Loc Progress_LabelEta}" FontSize="9.5" FontWeight="SemiBold" Foreground="#6F7F9B"/>
+                                <TextBlock x:Name="ProgressEtaText" Text="—" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" Margin="0,5,0,0"/>
+                                <TextBlock Text="{ui:Loc Progress_EtaNote}" FontSize="10.5" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
                             </StackPanel>
                         </Border>
                     </UniformGrid>
@@ -485,12 +488,12 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#8FB2FF" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <TextBlock x:Name="ProgressMessageText" Grid.Column="1" Text="Menyemak folder dan ruang kosong..." FontSize="12" Foreground="#D7E4FA" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="ProgressMessageText" Grid.Column="1" Text="{ui:Loc Progress_CheckingMessage}" FontSize="12" Foreground="#D7E4FA" TextWrapping="Wrap"/>
                         </Grid>
                     </Border>
                     <Grid Margin="0,16,0,0">
-                        <TextBlock Text="Folder asal tidak diubah sehingga salinan disahkan. Anda boleh batalkan semasa proses menyalin; folder game tersebut kekal di tempat asal." FontSize="11.5" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" MaxWidth="520" TextWrapping="Wrap" HorizontalAlignment="Left"/>
-                        <Button x:Name="CancelButton" Style="{StaticResource CancelButton}" Content="Batalkan" HorizontalAlignment="Right" VerticalAlignment="Center" Click="CancelButton_Click"/>
+                        <TextBlock Text="{ui:Loc Progress_Note}" FontSize="11.5" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" MaxWidth="520" TextWrapping="Wrap" HorizontalAlignment="Left"/>
+                        <Button x:Name="CancelButton" Style="{StaticResource CancelButton}" Content="{ui:Loc Progress_Cancel}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="CancelButton_Click"/>
                     </Grid>
                 </StackPanel>
             </Border>
@@ -518,15 +521,15 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Dari" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8"/>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{ui:Loc Result_From}" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8"/>
                             <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ResultFromText" FontSize="11.5" FontFamily="Consolas" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,1,0,8"/>
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Ke" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8"/>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="{ui:Loc Result_To}" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8"/>
                             <TextBlock Grid.Row="1" Grid.Column="1" x:Name="ResultToText" FontSize="11.5" FontFamily="Consolas" Foreground="#BFD3FF" TextWrapping="Wrap" Margin="0,1,0,8"/>
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Saiz" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8"/>
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="{ui:Loc Result_Size}" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8"/>
                             <TextBlock Grid.Row="2" Grid.Column="1" x:Name="ResultSizeText" FontSize="12" Foreground="{StaticResource TextBrush}" Margin="0,0,0,8"/>
-                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Masa" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8"/>
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="{ui:Loc Result_Time}" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8"/>
                             <TextBlock Grid.Row="3" Grid.Column="1" x:Name="ResultTimeText" FontSize="12" Foreground="{StaticResource TextBrush}" Margin="0,0,0,8"/>
-                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Pautan" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="{ui:Loc Result_Link}" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
                             <TextBlock Grid.Row="4" Grid.Column="1" x:Name="ResultJunctionText" FontSize="12" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
                         </Grid>
                     </Border>
@@ -534,8 +537,8 @@
                         <TextBlock x:Name="ResultNoteText" FontSize="11.5" Foreground="#FFD9B0" TextWrapping="Wrap"/>
                     </Border>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
-                        <Button x:Name="ResultSecondaryButton" Style="{StaticResource SecondaryButton}" Content="Kembali" Height="44" Padding="20,0" Margin="0,0,10,0" Click="ResultSecondaryButton_Click"/>
-                        <Button x:Name="ResultPrimaryButton" Style="{StaticResource PrimaryButton}" Content="Buka folder tujuan" Height="44" Padding="22,0" Click="ResultPrimaryButton_Click"/>
+                        <Button x:Name="ResultSecondaryButton" Style="{StaticResource SecondaryButton}" Content="{ui:Loc Common_Back}" Height="44" Padding="20,0" Margin="0,0,10,0" Click="ResultSecondaryButton_Click"/>
+                        <Button x:Name="ResultPrimaryButton" Style="{StaticResource PrimaryButton}" Content="{ui:Loc Result_OpenDestination}" Height="44" Padding="22,0" Click="ResultPrimaryButton_Click"/>
                     </StackPanel>
                 </StackPanel>
             </Border>

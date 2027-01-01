@@ -139,15 +139,15 @@ namespace AnimeGamesLauncher.Core
 
         public static string FormatDuration(TimeSpan duration)
         {
-            if (duration.TotalSeconds < 1) return "kurang 1 saat";
-            if (duration.TotalSeconds < 60) return ((int)Math.Ceiling(duration.TotalSeconds)) + " saat";
+            if (duration.TotalSeconds < 1) return Loc.Get("Duration_LessThanSecond");
+            if (duration.TotalSeconds < 60) return Loc.Format("Duration_Seconds", (int)Math.Ceiling(duration.TotalSeconds));
             if (duration.TotalMinutes < 60)
             {
                 int minutes = (int)duration.TotalMinutes;
                 int seconds = duration.Seconds;
                 return seconds > 0 ? minutes + " min " + seconds + " s" : minutes + " min";
             }
-            return ((int)duration.TotalHours) + " j " + duration.Minutes + " min";
+            return Loc.Format("Duration_HoursMinutes", (int)duration.TotalHours, duration.Minutes);
         }
 
         public static string QuoteArgument(string value)

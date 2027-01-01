@@ -6,7 +6,9 @@ Pelancar desktop Windows untuk mengurus, melancarkan dan memindahkan **8 game an
 
 [Kod sumber di GitHub](https://github.com/adliunknown00-design/AnimeGamesLauncher) · [Muat turun pemasang (Releases)](https://github.com/adliunknown00-design/AnimeGamesLauncher/releases)
 
-![Tetingkap utama Anime Games Launcher](docs/library.png)
+![Tetingkap utama Anime Games Launcher dalam Bahasa Melayu](docs/library.png)
+
+![Antara muka Anime Games Launcher dalam English](docs/library-en.png)
 
 ## Kandungan
 
@@ -44,6 +46,7 @@ Setiap game dikesan secara automatik di semua drive setempat pada lokasi lazim (
 ## Ciri-ciri
 
 - **8 kad game** dengan status (Dipasang / Belum dipasang), lokasi sebenar, saiz folder, lencana "Pautan junction" jika ada pautan lama, dan status "Sedang berjalan".
+- **Pilihan bahasa (Bahasa Melayu / English)** – pemilih bahasa di penjuru kanan atas menukar keseluruhan antara muka antara **Bahasa Melayu** (lalai) dan **English** serta-merta, termasuk kad game, dialog Pindah, skrin kemajuan dan keputusan. Pilihan disimpan dalam `settings.ini` (`language=ms` atau `language=en`).
 - **Mod pembalut (wrapper) – lalai ON.** Suis **"Buka melalui launcher"** di penjuru kanan atas menentukan butang utama kad:
   - **ON (lalai):** butang utama setiap kad membuka **launcher rasmi** (HoYoPlay, Launcher Kuro, Launcher Gryphline, Launcher Silver Palace, Launcher NTE) supaya kemas kini dan pemasangan diurus oleh launcher itu sendiri – contohnya kad Genshin Impact memaparkan **Buka HoYoPlay**, kad Endfield **Buka Gryphline**. Butang kecil di bawahnya, **Main terus**, masih boleh melancarkan exe game terus tanpa melalui launcher. Jika game belum dipasang tetapi launcher ada, butang utama tetap aktif untuk memasang game melalui launcher.
   - **OFF:** butang utama kembali menjadi **Main** (lancar exe game terus) dan butang kecil menjadi **Buka HoYoPlay / Buka Launcher …**. Ini tingkah laku versi 1.0.
@@ -63,7 +66,7 @@ Setiap game dikesan secara automatik di semua drive setempat pada lokasi lazim (
 
 ## Pemasangan (installer)
 
-Cara paling mudah untuk memasang di PC: jalankan **`AnimeGamesLauncher-Setup-1.2.1.exe`** (dalam folder `dist\` selepas dibina, atau dari halaman [Releases](https://github.com/adliunknown00-design/AnimeGamesLauncher/releases) di GitHub).
+Cara paling mudah untuk memasang di PC: jalankan **`AnimeGamesLauncher-Setup-1.2.2.exe`** (dalam folder `dist\` selepas dibina, atau dari halaman [Releases](https://github.com/adliunknown00-design/AnimeGamesLauncher/releases) di GitHub).
 
 - Pemasangan **untuk pengguna semasa** di `%LOCALAPPDATA%\Programs\AnimeGamesLauncher` – tidak memerlukan hak administrator semasa memasang.
 - Mencipta pintasan di **Menu Mula** (folder *Anime Games Launcher*, termasuk *Nyahpasang Anime Games Launcher*) dan **Desktop**.
@@ -126,6 +129,7 @@ Fail: `%APPDATA%\AnimeGamesLauncher\settings.ini` (dicipta automatik apabila per
 custom.silverpalace=D:\SilverPalaceGamesGlobal
 junction=1
 launch_mode=launcher
+language=ms
 ```
 
 | Kunci | Maksud |
@@ -133,6 +137,7 @@ launch_mode=launcher
 | `custom.<gameId>` | Laluan folder pilihan pengguna untuk game berkenaan (`genshin`, `starrail`, `zzz`, `petitplanet`, `nte`, `wutheringwaves`, `silverpalace`, `endfield`). Laluan ini diutamakan semasa pengesanan. |
 | `junction` | Keutamaan suis junction (`1` = ON, `0` = OFF). |
 | `launch_mode` | Mod butang utama: `launcher` (lalai – buka launcher rasmi) atau `direct` (lancar exe game terus). |
+| `language` | Bahasa antara muka: `ms` (Bahasa Melayu, lalai) atau `en` (English). |
 
 ## Keperluan sistem
 
@@ -168,6 +173,7 @@ cd "C:\Users\WINDOWS 11\AnimeGamesLauncher"
 | `tools\ui-test-modes.ps1` | Menguji **pindah tanpa junction** (folder lama dipadam, keutamaan disimpan) dan **Batalkan semasa menyalin** (sumber utuh, destinasi separa dipadam). Juga membersihkan semua artifak. |
 | `tools\ui-test-wrapper.ps1` | Menguji **mod pembalut (launcher)**: suis `Buka melalui launcher` ON secara lalai, butang utama membuka launcher (HoYoPlay untuk Genshin sebenar, dummy `NTEGlobalLauncher.exe` untuk NTE dummy), **Main terus** melancar exe game terus, menukar suis OFF/ON menyimpan `launch_mode` dan menukar kapsyen butang, serta tetingkap mengecil ketika dilancarkan dan muncul semula selepas ditutup (20 semakan). Guna exe dummy yang hanya menulis fail penanda; tiada launcher/game sebenar dilancarkan. |
 | `tools\ui-test-return.ps1` | Menguji ciri **kembali selepas launcher ditutup** (10 semakan): dummy `NTEGlobalLauncher.exe` memulakan proses anak `NTEHelper.exe` yang kekal hidup selepas ia keluar, dan tetingkap harus kekal mengecil sehingga **kedua-duanya** tamat, kemudian muncul semula sendiri. Turut menguji **Main terus** dan tetingkap yang dimaksimumkan kembali dimaksimumkan. |
+| `tools\ui-test-language.ps1` | Menguji **pilihan bahasa** (67 semakan): lalai Bahasa Melayu, tukar ke English di header (semua teks XAML, kad, butang dan dialog Pindah bertukar), `language=en` disimpan, mulakan semula aplikasi mengekalkan English, kemudian tukar kembali ke Bahasa Melayu (`language=ms`). Memulihkan `settings.ini`. |
 | `tools\shot.ps1` | Mengambil tangkapan skrin tetingkap utama. |
 
 Semua ujian UI memerlukan `.\build.ps1 -UiBuild` dahulu dan dijalankan dari prompt PowerShell biasa (tidak perlu elevated).
@@ -197,9 +203,11 @@ AnimeGamesLauncher\
 │  │  ├─ PathUtil.cs              Normalisasi laluan, FormatBytes, ResolveFinalPath (Win32)
 │  │  ├─ ProcessFamily.cs         Pantau pokok proses (launcher → anak → game) untuk ciri kembali
 │  │  ├─ DriveService.cs          Senarai drive & cadangan drive
-│  │  ├─ LauncherSettings.cs      settings.ini (laluan tersuai, keutamaan junction, mod launcher)
+│  │  ├─ LauncherSettings.cs      settings.ini (laluan tersuai, keutamaan junction, mod launcher, bahasa)
+│  │  ├─ Loc.cs                   Jadual teks Bahasa Melayu (lalai) & English, Loc.Get / Loc.Format
 │  │  └─ Models.cs                DriveEntry, GameMoveOptions, MoveResult, MoveProgress…
 │  └─ UI\                         View model: GameCardItem, DriveSummaryItem, TargetDriveItem, EvictionItem, UiUtil
+│                                 serta LocExtension.cs ({ui:Loc Key} untuk pengikatan XAML)
 ├─ tests\CoreTests.cs             Ujian teras
 └─ tools\                         Skrip ikon, tangkapan skrin dan ujian UI
 ```

@@ -20,6 +20,9 @@ namespace AnimeGamesLauncher.UI
         private static readonly Brush EnoughBg = UiUtil.Brush(23, 52, 82);
         private static readonly Brush EnoughFg = UiUtil.Brush(184, 220, 255);
 
+        private readonly bool _isRecommended;
+        private readonly bool _fits;
+        private readonly bool _isEmpty;
         private bool _isSelected;
 
         public TargetDriveItem(DriveEntry drive, bool isSelected, bool isRecommended, long folderBytes, long marginBytes)
@@ -28,46 +31,62 @@ namespace AnimeGamesLauncher.UI
             RootPath = drive.RootPath;
             Name = drive.Name;
             Label = drive.VolumeLabel;
-            FreeText = PathUtil.FormatBytes(drive.FreeBytes) + " kosong";
             UsedPercent = Math.Max(0, Math.Min(100, drive.UsedPercent));
             CanSelect = true;
             _isSelected = isSelected;
+            _isRecommended = isRecommended;
 
             long required = folderBytes + marginBytes;
-            bool fits = drive.FreeBytes >= required;
-            DetailLine = PathUtil.FormatBytes(drive.TotalBytes) + " jumlah";
+            _fits = drive.FreeBytes >= required;
+            _isEmpty = UsedPercent < 1.0 && drive.TotalBytes > 0;
+            Fits = _fits;
+            RefreshLanguage();
+        }
 
-            if (isRecommended)
+        /// <summary>Recomputes the localized texts and badge after a language change.</summary>
+        public void RefreshLanguage()
+        {
+            Label = Drive.VolumeLabel;
+            FreeText = PathUtil.FormatBytes(Drive.FreeBytes) + Loc.Get("Target_FreeSuffix");
+            DetailLine = Loc.Format("Target_Total", PathUtil.FormatBytes(Drive.TotalBytes));
+
+            if (_isRecommended)
             {
-                BadgeText = "Disyorkan";
+                BadgeText = Loc.Get("Target_Recommended");
                 BadgeBackground = RecommendedBg;
                 BadgeForeground = RecommendedFg;
             }
-            else if (!fits)
+            else if (!_fits)
             {
-                BadgeText = "Ruang tidak cukup";
+                BadgeText = Loc.Get("Target_NotEnough");
                 BadgeBackground = NotEnoughBg;
                 BadgeForeground = NotEnoughFg;
             }
-            else if (drive.IsNetwork)
+            else if (Drive.IsNetwork)
             {
-                BadgeText = "Rangkaian";
+                BadgeText = Loc.Get("Target_Network");
                 BadgeBackground = EnoughBg;
                 BadgeForeground = EnoughFg;
             }
-            else if (UsedPercent < 1.0 && drive.TotalBytes > 0)
+            else if (_isEmpty)
             {
-                BadgeText = "Kosong";
+                BadgeText = Loc.Get("Target_Empty");
                 BadgeBackground = EmptyBg;
                 BadgeForeground = EmptyFg;
             }
             else
             {
-                BadgeText = "Ruang cukup";
+                BadgeText = Loc.Get("Target_Enough");
                 BadgeBackground = EnoughBg;
                 BadgeForeground = EnoughFg;
             }
-            Fits = fits;
+
+            Raise("Label");
+            Raise("FreeText");
+            Raise("DetailLine");
+            Raise("BadgeText");
+            Raise("BadgeBackground");
+            Raise("BadgeForeground");
         }
 
         public DriveEntry Drive { get; private set; }
@@ -93,8 +112,13 @@ namespace AnimeGamesLauncher.UI
             {
                 if (_isSelected == value) return;
                 _isSelected = value;
-                PropertyChanged(this, new PropertyChangedEventArgs("IsSelected"));
+                Raise("IsSelected");
             }
+        }
+
+        private void Raise(string name)
+        {
+            PropertyChanged(this, new PropertyChangedEventArgs(name));
         }
 
         public event PropertyChangedEventHandler PropertyChanged = delegate { };

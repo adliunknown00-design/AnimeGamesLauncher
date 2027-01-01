@@ -12,8 +12,8 @@ namespace AnimeGamesLauncher.Core
         /// </summary>
         public static FolderStats Scan(string path)
         {
-            if (string.IsNullOrWhiteSpace(path)) throw new ArgumentException("Laluan kosong.", "path");
-            if (!Directory.Exists(path)) throw new DirectoryNotFoundException("Folder tidak dijumpai: " + path);
+            if (string.IsNullOrWhiteSpace(path)) throw new ArgumentException(Loc.Get("Scanner_EmptyPath"), "path");
+            if (!Directory.Exists(path)) throw new DirectoryNotFoundException(Loc.Format("Scanner_FolderNotFound", path));
 
             FolderStats stats = new FolderStats();
             Stack<string> pending = new Stack<string>();

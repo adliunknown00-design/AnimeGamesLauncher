@@ -72,6 +72,7 @@
     <Compile Include="Core\GameCatalog.cs" />
     <Compile Include="Core\GameMoveService.cs" />
     <Compile Include="Core\LauncherSettings.cs" />
+    <Compile Include="Core\Loc.cs" />
     <Compile Include="Core\Models.cs" />
     <Compile Include="Core\PathUtil.cs" />
     <Compile Include="Core\ProcessFamily.cs" />
@@ -79,6 +80,7 @@
     <Compile Include="UI\DriveSummaryItem.cs" />
     <Compile Include="UI\EvictionItem.cs" />
     <Compile Include="UI\GameCardItem.cs" />
+    <Compile Include="UI\LocExtension.cs" />
     <Compile Include="UI\TargetDriveItem.cs" />
     <Compile Include="UI\UiUtil.cs" />
   </ItemGroup>

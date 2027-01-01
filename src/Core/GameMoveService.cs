@@ -24,17 +24,17 @@ namespace AnimeGamesLauncher.Core
             MoveValidationResult result = new MoveValidationResult();
             if (options == null)
             {
-                result.Message = "Pilihan pemindahan tidak sah.";
+                result.Message = Loc.Get("Engine_InvalidOptions");
                 return result;
             }
             if (string.IsNullOrWhiteSpace(options.SourcePath))
             {
-                result.Message = "Pilih folder game dahulu.";
+                result.Message = Loc.Get("Engine_ChooseGameFolder");
                 return result;
             }
             if (string.IsNullOrWhiteSpace(options.DestinationPath))
             {
-                result.Message = "Pilih drive tujuan dahulu.";
+                result.Message = Loc.Get("Engine_ChooseTargetDrive");
                 return result;
             }
 
@@ -42,23 +42,23 @@ namespace AnimeGamesLauncher.Core
             try { source = PathUtil.NormalizeDirectory(options.SourcePath); }
             catch (Exception ex)
             {
-                result.Message = "Laluan folder game tidak sah: " + ex.Message;
+                result.Message = Loc.Format("Engine_InvalidSourcePath", ex.Message);
                 return result;
             }
 
             if (!Directory.Exists(source))
             {
-                result.Message = "Folder game tidak dijumpai: " + source;
+                result.Message = Loc.Format("Engine_SourceNotFound", source);
                 return result;
             }
             if (FolderScanner.IsReparsePoint(source))
             {
-                result.Message = "Folder yang dipilih ialah pautan (junction / symbolic link). Pilih folder game yang sebenar.";
+                result.Message = Loc.Get("Engine_SourceIsLink");
                 return result;
             }
             if (PathUtil.IsDriveRoot(source))
             {
-                result.Message = "Anda tidak boleh memindahkan keseluruhan drive. Pilih folder game sahaja.";
+                result.Message = Loc.Get("Engine_SourceIsDrive");
                 return result;
             }
 
@@ -66,13 +66,13 @@ namespace AnimeGamesLauncher.Core
             try { destination = PathUtil.NormalizeDirectory(options.DestinationPath); }
             catch (Exception ex)
             {
-                result.Message = "Laluan tujuan tidak sah: " + ex.Message;
+                result.Message = Loc.Format("Engine_InvalidDestPath", ex.Message);
                 return result;
             }
 
             if (PathUtil.IsDriveRoot(destination))
             {
-                result.Message = "Lokasi tujuan mestilah folder khusus (contoh: D:\\Wuthering Waves), bukan keseluruhan drive.";
+                result.Message = Loc.Get("Engine_DestIsDrive");
                 return result;
             }
 
@@ -84,27 +84,27 @@ namespace AnimeGamesLauncher.Core
 
             if (PathUtil.IsSameOrInside(destination, source))
             {
-                result.Message = "Lokasi tujuan tidak boleh berada di dalam folder game.";
+                result.Message = Loc.Get("Engine_DestInsideSource");
                 return result;
             }
             if (PathUtil.IsSameOrInside(source, destination))
             {
-                result.Message = "Folder game tidak boleh mengandungi lokasi tujuan.";
+                result.Message = Loc.Get("Engine_SourceContainsDest");
                 return result;
             }
             if (string.Equals(sourceRoot, destRoot, StringComparison.OrdinalIgnoreCase))
             {
-                result.Message = "Folder ini sudah berada di drive " + sourceRoot.TrimEnd('\\') + ". Pilih drive lain.";
+                result.Message = Loc.Format("Engine_SameDrive", sourceRoot.TrimEnd('\\'));
                 return result;
             }
             if (Directory.Exists(destination))
             {
-                result.Message = "Lokasi tujuan sudah wujud: " + destination + ". Pilih nama folder lain.";
+                result.Message = Loc.Format("Engine_DestExists", destination);
                 return result;
             }
             if (File.Exists(destination))
             {
-                result.Message = "Sudah ada fail dengan nama yang sama di lokasi tujuan: " + destination;
+                result.Message = Loc.Format("Engine_FileExists", destination);
                 return result;
             }
 
@@ -114,19 +114,19 @@ namespace AnimeGamesLauncher.Core
                 destDrive = new DriveInfo(destRoot);
                 if (!destDrive.IsReady)
                 {
-                    result.Message = "Drive " + destRoot.TrimEnd('\\') + " tidak sedia.";
+                    result.Message = Loc.Format("Engine_DriveNotReady", destRoot.TrimEnd('\\'));
                     return result;
                 }
             }
             catch (Exception ex)
             {
-                result.Message = "Drive tujuan tidak dapat diakses: " + ex.Message;
+                result.Message = Loc.Format("Engine_DestInaccessible", ex.Message);
                 return result;
             }
 
             if (options.CreateJunction && destDrive.DriveType == DriveType.Network)
             {
-                result.Message = "Junction tidak disokong untuk drive rangkaian. Matikan pilihan junction atau pilih drive setempat.";
+                result.Message = Loc.Get("Engine_JunctionNetwork");
                 return result;
             }
 
@@ -150,8 +150,8 @@ namespace AnimeGamesLauncher.Core
             result.RunningProcesses = running;
             if (running.Count > 0)
             {
-                result.Message = "Tutup aplikasi yang masih menggunakan folder ini dahulu: " + string.Join(", ", running.Take(4)) +
-                                 (running.Count > 4 ? " dan " + (running.Count - 4) + " lagi" : string.Empty) + ".";
+                string more = running.Count > 4 ? Loc.Format("Engine_AndMore", running.Count - 4) : string.Empty;
+                result.Message = Loc.Format("Engine_RunningApps", string.Join(", ", running.Take(4)), more);
                 return result;
             }
 
@@ -160,7 +160,7 @@ namespace AnimeGamesLauncher.Core
             try { free = destDrive.AvailableFreeSpace; }
             catch (Exception ex)
             {
-                result.Message = "Ruang kosong drive tujuan tidak dapat dibaca: " + ex.Message;
+                result.Message = Loc.Format("Engine_FreeSpaceUnreadable", ex.Message);
                 return result;
             }
 
@@ -168,9 +168,8 @@ namespace AnimeGamesLauncher.Core
             long required = stats.TotalBytes + margin;
             if (free < required)
             {
-                result.Message = "Ruang tidak cukup di " + destRoot.TrimEnd('\\') + ". Perlu " + PathUtil.FormatBytes(required) +
-                                 " (termasuk ruang simpanan " + PathUtil.FormatBytes(margin) + "), ruang kosong hanya " +
-                                 PathUtil.FormatBytes(free) + ".";
+                result.Message = Loc.Format("Engine_NotEnoughSpace", destRoot.TrimEnd('\\'), PathUtil.FormatBytes(required),
+                                            PathUtil.FormatBytes(margin), PathUtil.FormatBytes(free));
                 return result;
             }
 
@@ -238,7 +237,7 @@ namespace AnimeGamesLauncher.Core
         private MoveResult MoveCore(GameMoveOptions options, IProgress<MoveProgress> progress, CancellationToken cancellationToken)
         {
             Stopwatch totalWatch = Stopwatch.StartNew();
-            Report(progress, MovePhase.Preparing, 0, 0, 1, 0, 1, 0, null, "Menyemak folder dan ruang kosong...");
+            Report(progress, MovePhase.Preparing, 0, 0, 1, 0, 1, 0, null, Loc.Get("Engine_CheckingMessage"));
 
             MoveValidationResult validation = Validate(options);
             if (!validation.IsValid)
@@ -269,22 +268,22 @@ namespace AnimeGamesLauncher.Core
 
                 if (exitCode >= 8)
                 {
-                    throw new GameMoveException("Robocopy gagal menyalin fail (kod " + exitCode + ")." + ReadRobocopyTail(logFile));
+                    throw new GameMoveException(Loc.Format("Engine_RobocopyFailed", exitCode, ReadRobocopyTail(logFile)));
                 }
 
                 cancellationToken.ThrowIfCancellationRequested();
 
                 // Verify the copy before touching the original.
                 Report(progress, MovePhase.Verifying, 99, sourceStats.TotalBytes, sourceStats.FileCount, sourceStats.TotalBytes,
-                       sourceStats.FileCount, 0, null, "Mengesahkan salinan...");
+                       sourceStats.FileCount, 0, null, Loc.Get("Engine_VerifyingMessage"));
 
                 FolderStats destStats = FolderScanner.Scan(destination);
                 if (destStats.TotalBytes != sourceStats.TotalBytes || destStats.FileCount != sourceStats.FileCount ||
                     destStats.DirectoryCount != sourceStats.DirectoryCount)
                 {
-                    throw new GameMoveException("Pengesahan gagal: salinan tidak sama dengan folder asal (" +
-                        PathUtil.FormatBytes(destStats.TotalBytes) + " / " + PathUtil.FormatCount(destStats.FileCount) + " fail di tujuan, sepatutnya " +
-                        PathUtil.FormatBytes(sourceStats.TotalBytes) + " / " + PathUtil.FormatCount(sourceStats.FileCount) + " fail). Folder asal tidak diubah.");
+                    throw new GameMoveException(Loc.Format("Engine_VerifyFailed",
+                        PathUtil.FormatBytes(destStats.TotalBytes), PathUtil.FormatCount(destStats.FileCount),
+                        PathUtil.FormatBytes(sourceStats.TotalBytes), PathUtil.FormatCount(sourceStats.FileCount)));
                 }
 
                 cancellationToken.ThrowIfCancellationRequested();
@@ -295,7 +294,7 @@ namespace AnimeGamesLauncher.Core
                 if (options.CreateJunction)
                 {
                     Report(progress, MovePhase.Finalizing, 99.5, sourceStats.TotalBytes, sourceStats.FileCount, sourceStats.TotalBytes,
-                           sourceStats.FileCount, 0, null, "Membuat junction di lokasi asal...");
+                           sourceStats.FileCount, 0, null, Loc.Get("Engine_CreatingJunctionMessage"));
 
                     sourceTouched = true;
                     string parentDir = Path.GetDirectoryName(source);
@@ -308,7 +307,7 @@ namespace AnimeGamesLauncher.Core
                     catch (Exception ex)
                     {
                         sourceTouched = false;
-                        throw new GameMoveException("Tidak dapat menamakan semula folder asal (mungkin ada fail sedang digunakan): " + ex.Message);
+                        throw new GameMoveException(Loc.Format("Engine_RenameFailed", ex.Message));
                     }
 
                     try
@@ -332,10 +331,9 @@ namespace AnimeGamesLauncher.Core
                         if (restored)
                         {
                             sourceTouched = false;
-                            throw new GameMoveException("Gagal membuat junction: " + ex.Message + " Folder asal dikembalikan dan salinan di tujuan dibuang.");
+                            throw new GameMoveException(Loc.Format("Engine_JunctionFailedRestored", ex.Message));
                         }
-                        throw new GameMoveException("Gagal membuat junction: " + ex.Message + " Folder asal masih di " + backup +
-                                                    " dan salinan lengkap ada di " + destination + ".");
+                        throw new GameMoveException(Loc.Format("Engine_JunctionFailedKept", ex.Message, backup, destination));
                     }
 
                     try
@@ -344,13 +342,13 @@ namespace AnimeGamesLauncher.Core
                     }
                     catch (Exception ex)
                     {
-                        warning = "Pemindahan berjaya, tetapi folder lama di " + backup + " tidak dapat dipadam sepenuhnya: " + ex.Message;
+                        warning = Loc.Format("Engine_OldFolderNotDeleted", backup, ex.Message);
                     }
                 }
                 else
                 {
                     Report(progress, MovePhase.Finalizing, 99.5, sourceStats.TotalBytes, sourceStats.FileCount, sourceStats.TotalBytes,
-                           sourceStats.FileCount, 0, null, "Memadam folder asal...");
+                           sourceStats.FileCount, 0, null, Loc.Get("Engine_DeletingSourceMessage"));
                     sourceTouched = true;
                     try
                     {
@@ -358,9 +356,7 @@ namespace AnimeGamesLauncher.Core
                     }
                     catch (Exception ex)
                     {
-                        throw new GameMoveException("Semua fail telah disalin dan disahkan di " + destination +
-                                                    ", tetapi folder asal tidak dapat dipadam sepenuhnya: " + ex.Message +
-                                                    " Salinan di tujuan dikekalkan; padam baki folder asal secara manual.");
+                        throw new GameMoveException(Loc.Format("Engine_SourceNotDeleted", destination, ex.Message));
                     }
                 }
 
@@ -375,7 +371,7 @@ namespace AnimeGamesLauncher.Core
 
                 totalWatch.Stop();
                 Report(progress, MovePhase.Done, 100, sourceStats.TotalBytes, sourceStats.FileCount, sourceStats.TotalBytes,
-                       sourceStats.FileCount, 0, TimeSpan.Zero, "Selesai");
+                       sourceStats.FileCount, 0, TimeSpan.Zero, Loc.Get("Engine_DoneMessage"));
 
                 MoveResult result = new MoveResult();
                 result.Success = true;
@@ -386,9 +382,7 @@ namespace AnimeGamesLauncher.Core
                 result.Elapsed = totalWatch.Elapsed;
                 result.JunctionCreated = junctionCreated;
                 result.Warning = warning;
-                result.Message = junctionCreated
-                    ? "Folder berjaya dipindahkan dan junction dibuat di lokasi asal."
-                    : "Folder berjaya dipindahkan.";
+                result.Message = Loc.Get(junctionCreated ? "Engine_SuccessJunction" : "Engine_Success");
                 return result;
             }
             catch (OperationCanceledException)
@@ -399,7 +393,7 @@ namespace AnimeGamesLauncher.Core
                     cleanupError = TryDeleteDirectoryWithRetries(destination);
                 }
                 totalWatch.Stop();
-                Report(progress, MovePhase.Cancelled, 0, 0, sourceStats.FileCount, sourceStats.TotalBytes, sourceStats.FileCount, 0, null, "Dibatalkan");
+                Report(progress, MovePhase.Cancelled, 0, 0, sourceStats.FileCount, sourceStats.TotalBytes, sourceStats.FileCount, 0, null, Loc.Get("Engine_CancelledMessage"));
 
                 MoveResult cancelled = new MoveResult();
                 cancelled.Cancelled = true;
@@ -408,11 +402,11 @@ namespace AnimeGamesLauncher.Core
                 cancelled.TotalBytes = sourceStats.TotalBytes;
                 cancelled.TotalFiles = sourceStats.FileCount;
                 cancelled.Elapsed = totalWatch.Elapsed;
-                cancelled.Message = "Pemindahan dibatalkan. Folder asal tidak diubah.";
+                cancelled.Message = Loc.Get("Engine_Cancelled");
                 if (destinationCreated && Directory.Exists(destination))
                 {
-                    cancelled.Message += " Salinan separa di lokasi tujuan tidak dapat dipadam sepenuhnya: " + destination +
-                                         (cleanupError != null ? " (" + cleanupError + ")" : string.Empty);
+                    cancelled.Message += Loc.Format("Engine_CancelledPartial", destination +
+                                         (cleanupError != null ? " (" + cleanupError + ")" : string.Empty));
                 }
                 return cancelled;
             }
@@ -460,7 +454,7 @@ namespace AnimeGamesLauncher.Core
                 try { process.Start(); }
                 catch (Exception ex)
                 {
-                    throw new GameMoveException("Robocopy tidak dapat dijalankan: " + ex.Message, ex);
+                    throw new GameMoveException(Loc.Format("Engine_RobocopyStartFailed", ex.Message), ex);
                 }
 
                 Stopwatch copyWatch = Stopwatch.StartNew();
@@ -513,8 +507,8 @@ namespace AnimeGamesLauncher.Core
                             eta = TimeSpan.FromSeconds(remaining / speed);
                         }
 
-                        string message = "Menyalin fail... " + PathUtil.FormatCount(Math.Min(lastFiles, stats.FileCount)) + " / " +
-                                         PathUtil.FormatCount(stats.FileCount) + " fail";
+                        string message = Loc.Format("Engine_Copying", PathUtil.FormatCount(Math.Min(lastFiles, stats.FileCount)),
+                                         PathUtil.FormatCount(stats.FileCount));
                         Report(progress, MovePhase.Copying, percent, copiedForProgress, Math.Min(lastFiles, stats.FileCount), stats.TotalBytes,
                                stats.FileCount, speed, eta, message);
 
@@ -540,7 +534,7 @@ namespace AnimeGamesLauncher.Core
                 Report(progress, MovePhase.Copying, 98.5,
                        stats.TotalBytes, stats.FileCount, stats.TotalBytes, stats.FileCount,
                        stats.TotalBytes > 0 && copyWatch.Elapsed.TotalSeconds > 0 ? stats.TotalBytes / copyWatch.Elapsed.TotalSeconds : 0,
-                       null, "Menyalin fail... selesai");
+                       null, Loc.Get("Engine_CopyingDone"));
                 return exitCode;
             }
         }
@@ -596,7 +590,7 @@ namespace AnimeGamesLauncher.Core
             try { attrs = File.GetAttributes(link); }
             catch (Exception ex)
             {
-                AppendWarning(ref warning, "Pautan lama di " + link + " tidak dapat diperiksa: " + ex.Message);
+                AppendWarning(ref warning, Loc.Format("Engine_LinkCheckWarning", link, ex.Message));
                 return;
             }
 
@@ -610,7 +604,7 @@ namespace AnimeGamesLauncher.Core
             if (!createJunction)
             {
                 try { Directory.Delete(link, false); }
-                catch (Exception ex) { AppendWarning(ref warning, "Pautan lama di " + link + " tidak dapat dibuang: " + ex.Message); }
+                catch (Exception ex) { AppendWarning(ref warning, Loc.Format("Engine_LinkDeleteWarning", link, ex.Message)); }
                 return;
             }
 
@@ -621,7 +615,7 @@ namespace AnimeGamesLauncher.Core
             }
             catch (Exception ex)
             {
-                AppendWarning(ref warning, "Pautan lama di " + link + " tidak dapat dikemas kini ke lokasi baharu: " + ex.Message);
+                AppendWarning(ref warning, Loc.Format("Engine_LinkUpdateWarning", link, ex.Message));
             }
         }
 
@@ -644,8 +638,8 @@ namespace AnimeGamesLauncher.Core
                 {
                     string detail = (stdout + " " + stderr).Trim();
                     if (detail.Length > 200) detail = detail.Substring(0, 200);
-                    throw new GameMoveException("mklink /J gagal (kod " + process.ExitCode + ")" +
-                                                (string.IsNullOrEmpty(detail) ? "." : ": " + detail));
+                    throw new GameMoveException(Loc.Format("Engine_MklinkFailed", process.ExitCode,
+                                                string.IsNullOrEmpty(detail) ? "." : ": " + detail));
                 }
             }
         }
@@ -662,7 +656,7 @@ namespace AnimeGamesLauncher.Core
                 if (lines.Count == 0) return string.Empty;
                 string tail = string.Join(" | ", lines.Skip(Math.Max(0, lines.Count - 4)));
                 if (tail.Length > 400) tail = tail.Substring(0, 400) + "...";
-                return " Butiran: " + tail;
+                return Loc.Format("Engine_RobocopyDetail", tail);
             }
             catch
             {

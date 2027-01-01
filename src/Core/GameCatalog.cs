@@ -18,6 +18,8 @@ namespace AnimeGamesLauncher.Core
         public string Color1 { get; set; }
         public string Color2 { get; set; }
         public string LauncherLabel { get; set; }
+        /// <summary>English caption for the launcher button ("Buka Launcher NTE" -> "Open NTE Launcher").</summary>
+        public string LauncherLabelEn { get; set; }
         public string[] CandidateFolders { get; set; }
         public string[] MarkerFiles { get; set; }
         public string PlayExe { get; set; }
@@ -79,7 +81,8 @@ namespace AnimeGamesLauncher.Core
 
         private static GameDefinition Make(string id, string title, string publisher, string emblem,
             string color1, string color2, string launcherLabel,
-            string[] folders, string[] markers, string playExe, string launcherExe, string[] standaloneLaunchers)
+            string[] folders, string[] markers, string playExe, string launcherExe, string[] standaloneLaunchers,
+            string launcherLabelEn = null)
         {
             GameDefinition d = new GameDefinition();
             d.Id = id;
@@ -89,6 +92,7 @@ namespace AnimeGamesLauncher.Core
             d.Color1 = color1;
             d.Color2 = color2;
             d.LauncherLabel = launcherLabel;
+            d.LauncherLabelEn = launcherLabelEn ?? launcherLabel;
             d.CandidateFolders = folders;
             d.MarkerFiles = markers;
             d.PlayExe = playExe;
@@ -122,7 +126,7 @@ namespace AnimeGamesLauncher.Core
                     "Program Files\\HoYoPlay\\Genshin Impact"
                 },
                 new[] { "GenshinImpact.exe" },
-                "GenshinImpact.exe", "", HoYoLaunchers()));
+                "GenshinImpact.exe", "", HoYoLaunchers(), "Open HoYoPlay"));
 
             list.Add(Make("starrail", "Honkai: Star Rail", "HoYoPlay", "SR",
                 "#6E55D6", "#191642", "Buka HoYoPlay",
@@ -134,7 +138,7 @@ namespace AnimeGamesLauncher.Core
                     "Program Files\\HoYoPlay\\Star Rail Games"
                 },
                 new[] { "StarRail.exe" },
-                "StarRail.exe", "", HoYoLaunchers()));
+                "StarRail.exe", "", HoYoLaunchers(), "Open HoYoPlay"));
 
             list.Add(Make("zzz", "Zenless Zone Zero", "HoYoPlay", "ZZZ",
                 "#98A62A", "#191C22", "Buka HoYoPlay",
@@ -146,7 +150,7 @@ namespace AnimeGamesLauncher.Core
                     "Program Files\\HoYoPlay\\ZenlessZoneZero Game"
                 },
                 new[] { "ZenlessZoneZero.exe" },
-                "ZenlessZoneZero.exe", "", HoYoLaunchers()));
+                "ZenlessZoneZero.exe", "", HoYoLaunchers(), "Open HoYoPlay"));
 
             list.Add(Make("petitplanet", "Petit Planet", "HoYoPlay", "PP",
                 "#3FB79B", "#143B4F", "Buka HoYoPlay",
@@ -158,7 +162,7 @@ namespace AnimeGamesLauncher.Core
                     "Program Files\\HoYoPlay\\Petit Planet Game"
                 },
                 new[] { "PetitPlanet.exe" },
-                "PetitPlanet.exe", "", HoYoLaunchers()));
+                "PetitPlanet.exe", "", HoYoLaunchers(), "Open HoYoPlay"));
 
             list.Add(Make("nte", "Neverness To Everness", "NTE", "NTE",
                 "#7C45C9", "#1E1038", "Buka Launcher NTE",
@@ -169,7 +173,7 @@ namespace AnimeGamesLauncher.Core
                     "NTE", "Games\\NTE"
                 },
                 new[] { "NTEGlobalLauncher.exe", "Client\\WindowsNoEditor\\HT\\Binaries\\Win64\\HTGame.exe" },
-                "Client\\WindowsNoEditor\\HT\\Binaries\\Win64\\HTGame.exe", "NTEGlobalLauncher.exe", null));
+                "Client\\WindowsNoEditor\\HT\\Binaries\\Win64\\HTGame.exe", "NTEGlobalLauncher.exe", null, "Open NTE Launcher"));
 
             list.Add(Make("wutheringwaves", "Wuthering Waves", "Kuro Games", "WW",
                 "#2C8AA6", "#101E2C", "Buka Launcher Kuro",
@@ -182,7 +186,7 @@ namespace AnimeGamesLauncher.Core
                 },
                 new[] { "Wuthering Waves.exe", "WutheringWaves.exe", "Client\\Binaries\\Win64\\Client-Win64-Shipping.exe" },
                 "Wuthering Waves.exe", "launcher.exe",
-                new[] { "KuroGames Launcher\\launcher.exe", "Kuro Games Launcher\\launcher.exe" }));
+                new[] { "KuroGames Launcher\\launcher.exe", "Kuro Games Launcher\\launcher.exe" }, "Open Kuro Launcher"));
 
             list.Add(Make("silverpalace", "Silver Palace", "Silver Palace", "SP",
                 "#8FA8D6", "#1B2440", "Buka Launcher Silver Palace",
@@ -193,7 +197,7 @@ namespace AnimeGamesLauncher.Core
                 },
                 new[] { "Silver Palace\\SilverPalaceClient.exe", "SilverPalaceClient.exe" },
                 "SilverPalaceClient.exe", "Launcher.exe",
-                new[] { "Games\\SilverPalaceLauncherGlobal\\Launcher.exe", "SilverPalaceLauncherGlobal\\Launcher.exe" }));
+                new[] { "Games\\SilverPalaceLauncherGlobal\\Launcher.exe", "SilverPalaceLauncherGlobal\\Launcher.exe" }, "Open Silver Palace Launcher"));
 
             list.Add(Make("endfield", "Arknights: Endfield", "Gryphline", "EF",
                 "#B98A3A", "#241B12", "Buka Launcher Gryphline",
@@ -205,7 +209,7 @@ namespace AnimeGamesLauncher.Core
                 },
                 new[] { "Endfield.exe", "Endfield Game.exe" },
                 "Endfield.exe", "",
-                new[] { "GRYPHLINK\\Launcher.exe", "Gryphline\\Launcher.exe" }));
+                new[] { "GRYPHLINK\\Launcher.exe", "Gryphline\\Launcher.exe" }, "Open Gryphline Launcher"));
 
             return list;
         }
